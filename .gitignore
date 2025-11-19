@@ -29,3 +29,5 @@ cover/
 .dmypy/
 .pytype/
 cython_debug/
+
+data/*
