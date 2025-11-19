@@ -3,5 +3,10 @@ name = "fpl-bot"
 version = "0.0.1"
 description = "A bot for Fantasy Premier League drafting"
 readme = "README.md"
-requires-python = ">=3.13"
-dependencies = []
+requires-python = ">=3.12"
+dependencies = [
+    "notebook>=7.4.7",
+    "numpy>=2.3.4",
+    "pandas>=2.3.3",
+    "selenium>=4.38.0",
+]
