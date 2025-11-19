@@ -30,4 +30,4 @@ cover/
 .pytype/
 cython_debug/
 
-data
+data/*
