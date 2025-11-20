@@ -504,7 +504,7 @@ def scrape_all_single_matches_no_stop(
             continue
 
 
-def scrape_player(url, output_csv):
+def scrape_player_stats(url, output_csv):
     options = webdriver.ChromeOptions()
     options.add_argument("--headless")
     options.add_argument("--disable-blink-features=AutomationControlled")
@@ -686,7 +686,6 @@ def scrape_player(url, output_csv):
         "gk_crosses_stopped",
         "gk_def_actions_outside_pen_area",
     ]
-    href_cols = ["team_href", "country_href"]
     float_cols = [
         "minutes_90s",
         "xg",
@@ -764,47 +763,148 @@ def scrape_player(url, output_csv):
         "gk_def_actions_outside_pen_area_per90",
         "gk_avg_distance_def_actions",
     ]
-    str_cols = ["year_id", "weekly_wages", "annual_wages"]
-
+    string_cols = [
+        "year_id",
+        "weekly_wages",
+        "annual_wages",
+        "team_href",
+        "country_href",
+    ]
+    exclude_cols = ["matches", "notes"]
     tables = driver.find_elements(By.CSS_SELECTOR, "table.stats_table")
 
     for table in tables:
+        print(table.get_attribute("id"))
         html = table.get_attribute("outerHTML")
         soup = BeautifulSoup(html, "html.parser")
         rows = soup.select("tbody tr")
 
         for row in rows:
+            if row.get("class"):
+                if "spacer" in row.get("class"):
+                    continue
             season_dict = {}
-            season = row.find_elements(By.TAG_NAME, "th")[0].text.strip()
-            print(season)
-
+            season = row.find_all(["th"])[0].get_text(strip=True)
             for cell in row.find_all(["td"]):
                 stat = cell.get("data-stat")
                 if not stat:
                     continue
-
+                if stat in exclude_cols:
+                    continue
                 text = cell.get_text(strip=True)
                 season_dict[stat] = text
 
                 a = cell.find("a")
                 if a:
-                    season_dict[stat + "_href"] = a.get("href")
+                    href = a.get("href")
+                    if not href.startswith("https://fbref.com"):
+                        href = "https://fbref.com" + href
+                    season_dict[stat + "_href"] = href
 
             if not season_dict:
                 continue
 
             if season not in data:
-                data[season] = {"player_href": url}
+                data[season] = {"player_href": url, "season": season}
 
             data[season].update(season_dict)
 
+    df = pd.DataFrame.from_dict(data, orient="index")
+    for col in int_cols:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0).astype(int)
+
+    for col in float_cols:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0.0).astype(float)
+
+    for col in string_cols:
+        if col in df.columns:
+            df[col] = df[col].fillna("").astype(str)
+
+    df.to_csv(output_csv, index=False)
+    print(f"Exported match to {output_csv}")
+    driver.quit()
+    return df
+
+
+def scrape_player_info(url, output_csv):
+    options = webdriver.ChromeOptions()
+    options.add_argument("--headless")
+    options.add_argument("--disable-blink-features=AutomationControlled")
+    options.add_argument(
+        "user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
+    )
+    driver = webdriver.Chrome(options=options)
+
+    driver.get(url)
+    player = {}
+
+    WebDriverWait(driver, 20).until(
+        EC.presence_of_all_elements_located((By.CSS_SELECTOR, "div#info h1+p"))
+    )
+    time.sleep(3)
+
+    info = driver.find_element(By.CSS_SELECTOR, "div#info")
+    html = info.get_attribute("outerHTML")
+    soup = BeautifulSoup(html, "html.parser")
+    # Name
+    h1 = soup.find("h1")
+    player["name"] = h1.get_text(strip=True) if h1 else ""
+
+    # Go through all <p> tags for position, footed, height, weight
+    for p in soup.find_all("p"):
+        text = p.get_text(separator=" ", strip=True)
+
+        # Position & Footed
+        if "Position:" in text and "Footed:" in text:
+            # Example text: "Position: FW-MF (AM-CM-WM) ▪ Footed: Right"
+            m = re.search(r"Position:\s*(.*?)\s*▪\s*Footed:\s*(.*)", text)
+            if m:
+                player["position"] = m.group(1)
+                player["footed"] = m.group(2)
+
+        # Height & weight
+        if "cm" in text and "kg" in text:
+            # Example: "180cm, 74kg (5-11, 165lb)"
+            m = re.search(r"(\d+)cm.*?(\d+)kg", text)
+            if m:
+                player["height_cm"] = m.group(1)
+                player["weight_kg"] = m.group(2)
+
+    # Born
+    born_tag = soup.find("strong", string="Born:")
+    if born_tag:
+        dob_span = born_tag.find_next("span")
+        player["dob"] = dob_span.get_text(strip=True) if dob_span else ""
+        # Place of birth is usually next span
+        place_span = dob_span.find_next_sibling("span") if dob_span else None
+        player["birth_place"] = place_span.get_text(strip=True) if place_span else ""
+
+    # National team
+    nt_tag = soup.find("strong", string="National Team:")
+    if nt_tag:
+        a_tag = nt_tag.find_next("a")
+        player["national_team"] = a_tag.get_text(strip=True) if a_tag else ""
+
+    # Instagram
+    insta_tag = soup.find("strong", string="Instagram:")
+    if insta_tag:
+        a_tag = insta_tag.find_next("a")
+        player["instagram"] = a_tag.get("href") if a_tag else ""
+
+    print(player)
+
 
 if __name__ == "__main__":
-    # scrape_player(
-    #     "https://fbref.com/en/players/38c7feef/Alex-Oxlade-Chamberlain", "oxlade.csv"
+    # scrape_player_stats("https://fbref.com/en/players/71672fa0/Petr-Cech", "cech.csv")
+    # scrape_single_match(
+    #     "https://fbref.com/en/matches/a54e56e3/Burnley-Manchester-City-February-3-2018-Premier-League",
+    #     "match.csv",
     # )
-    scrape_single_match(
-        "https://fbref.com/en/matches/a54e56e3/Burnley-Manchester-City-February-3-2018-Premier-League",
-        "match.csv",
-    )
     # scrape_all_single_matches_no_stop()
+
+    scrape_player_info(
+        "https://fbref.com/en/players/38c7feef/Alex-Oxlade-Chamberlain",
+        "oxlade_info.csv",
+    )
