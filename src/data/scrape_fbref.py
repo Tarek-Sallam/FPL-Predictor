@@ -838,7 +838,7 @@ def scrape_player_info(url, output_csv):
     driver = webdriver.Chrome(options=options)
 
     driver.get(url)
-    player = {}
+    player = {"player_href": url}
 
     WebDriverWait(driver, 20).until(
         EC.presence_of_all_elements_located((By.CSS_SELECTOR, "div#info h1+p"))
@@ -893,7 +893,52 @@ def scrape_player_info(url, output_csv):
         a_tag = insta_tag.find_next("a")
         player["instagram"] = a_tag.get("href") if a_tag else ""
 
-    print(player)
+    df = pd.DataFrame([player])
+    df.to_csv(output_csv, index=False)
+
+
+def scrape_all_players(
+    start_year=2017,
+    end_year=2024,
+    start_week=1,
+    start_match=1,
+    link_data_folder="./data/raw/single_matches",
+    output_folder="./data/raw/players",
+):
+    if not os.path.isdir(os.path.join(output_folder, f"player_stats")):
+        os.mkdir(os.path.join(output_folder, f"player_stats"))
+    if not os.path.isdir(os.path.join(output_folder, f"player_info")):
+        os.mkdir(os.path.join(output_folder, f"player_info"))
+
+    for year in range(start_year, end_year + 1):
+        for i in range(start_week if year == start_year else 1, 39):
+            for j in range(
+                start_match if i == start_week and year == start_year else 1, 11
+            ):
+                df = pd.read_csv(
+                    os.path.join(
+                        link_data_folder,
+                        f"{year}_{year+1}_matches",
+                        f"week_{i}",
+                        f"match_{j}.csv",
+                    )
+                )
+                hrefs = df["player_href"].to_list()
+                for href in hrefs:
+                    hash_name = "_".join(href.split("/")[-2:])
+                    if not os.path.isfile(
+                        os.path.join(output_folder, f"player_info", hash_name)
+                    ):
+                        scrape_player_info(
+                            href, os.path.join(output_folder, f"player_info", hash_name)
+                        )
+                    if not os.path.isfile(
+                        os.path.join(output_folder, f"player_stats", hash_name)
+                    ):
+                        scrape_player_stats(
+                            href,
+                            os.path.join(output_folder, f"player_stats", hash_name),
+                        )
 
 
 if __name__ == "__main__":
@@ -904,7 +949,7 @@ if __name__ == "__main__":
     # )
     # scrape_all_single_matches_no_stop()
 
-    scrape_player_info(
-        "https://fbref.com/en/players/38c7feef/Alex-Oxlade-Chamberlain",
-        "oxlade_info.csv",
-    )
+    # scrape_player_info(
+    #     "https://fbref.com/en/players/38c7feef/Alex-Oxlade-Chamberlain",
+    #     "oxlade_info.csv",
+    # )
