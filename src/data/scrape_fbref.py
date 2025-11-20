@@ -285,7 +285,7 @@ def scrape_single_match(url, output_csv):
     time.sleep(3)
 
     tables = driver.find_elements(
-        By.CSS_SELECTOR, "div.lineup + table, table.stats_table"
+        By.CSS_SELECTOR, "div.lineup table, table.stats_table"
     )
 
     for table in tables:
@@ -293,9 +293,8 @@ def scrape_single_match(url, output_csv):
         table_id = table.get_attribute("id")
         if table_id and table_id.split("_")[0] == "shots":
             continue
-
         is_lineup = False
-        if table.get_attribute("class") == "lineup":
+        if table_id == "":
             is_lineup = True
 
         html = table.get_attribute("outerHTML")
@@ -303,23 +302,25 @@ def scrape_single_match(url, output_csv):
         rows = soup.select("tbody tr")
 
         if is_lineup:
-            team = soup.select("tbody tr th")[0].get_text(strip=True)
-            formation = team[1]
-            team = team[0]
+            team = soup.select("tbody tr th")[0].get_text(strip=True).split("(")
+            formation = team[1].strip()[:-1]
+            team = team[0].strip()
 
         for row in rows:
             player_dict = {}
             if is_lineup:
+                if not row.find_all(["td"]):
+                    continue
+
                 player_dict["team"] = team
                 player_dict["formation"] = formation
+
                 for cell in row.find_all(["td"]):
-                    stat = cell.get("data-stat")
-                    text = cell.get_text(strip=True)
-                    player_dict[stat] = text
                     a = cell.find("a")
                     if a:
                         player_dict["player_href"] = a.get("href")
                         player_dict["player"] = cell.get_text(strip=True)
+
             else:
                 for cell in row.find_all(["td", "th"]):
                     stat = cell.get("data-stat")
@@ -335,20 +336,6 @@ def scrape_single_match(url, output_csv):
 
             if not player_dict:
                 continue
-
-            for col in int_cols:
-                if col in player_dict:
-                    try:
-                        player_dict[col] = int(player_dict[col])
-                    except:
-                        player_dict[col] = 0
-
-            for col in float_cols:
-                if col in player_dict:
-                    try:
-                        player_dict[col] = float(player_dict[col])
-                    except:
-                        player_dict[col] = 0.0
 
             href = player_dict.get("player_href")
             if not href.startswith("https://fbref.com"):
@@ -373,6 +360,18 @@ def scrape_single_match(url, output_csv):
             }
         )
     df = pd.DataFrame.from_dict(data, orient="index")
+    for col in int_cols:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0).astype(int)
+
+    for col in float_cols:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0.0).astype(float)
+
+    for col in string_cols:
+        if col in df.columns:
+            df[col] = df[col].fillna("").astype(str)
+
     df.to_csv(output_csv, index=False)
     print(f"Exported match to {output_csv}")
     driver.quit()
@@ -521,10 +520,9 @@ def scrape_player(url, output_csv):
     )
     time.sleep(3)
 
-    rows = driver.find_elements(By.CSS_SELECTOR, "table.stats_table tbody tr")
     data = {}
 
-    int_cells = [
+    int_cols = [
         "age",
         "games",
         "games_starts",
@@ -685,8 +683,8 @@ def scrape_player(url, output_csv):
         "gk_crosses_stopped",
         "gk_def_actions_outside_pen_area",
     ]
-    href_cells = ["team_href", "country_href"]
-    float_cells = [
+    href_cols = ["team_href", "country_href"]
+    float_cols = [
         "minutes_90s",
         "xg",
         "npxg",
@@ -763,32 +761,42 @@ def scrape_player(url, output_csv):
         "gk_def_actions_outside_pen_area_per90",
         "gk_avg_distance_def_actions",
     ]
-    str_cells = ["year_id", "weekly_wages", "annual_wages"]
+    str_cols = ["year_id", "weekly_wages", "annual_wages"]
 
-    for row in rows:
-        season = row.find_elements(By.TAG_NAME, "th")[0].text.strip()
-        print(season)
-        if not (season in data):
-            data[season] = {"season": season}
+    tables = driver.find_elements(By.CSS_SELECTOR, "table.stats_table")
 
-        for cell in href_cells:
-            if get_cell_by_stat(row, cell):
-                data[season][cell] = get_href(get_cell_by_stat(row, cell))
+    for table in tables:
+        html = table.get_attribute("outerHTML")
+        soup = BeautifulSoup(html, "html.parser")
+        rows = soup.select("tbody tr")
+        for row in rows:
+            season_dict = {}
+            season = row.find_elements(By.TAG_NAME, "th")[0].text.strip()
+            print(season)
 
-        for cell in int_cells:
-            if get_cell_by_stat(row, cell):
-                data[season][cell] = get_int(get_cell_by_stat(row, cell))
+            for cell in href_cells:
+                if get_cell_by_stat(row, cell):
+                    data[season][cell] = get_href(get_cell_by_stat(row, cell))
 
-        for cell in float_cells:
-            if get_cell_by_stat(row, cell):
-                data[season][cell] = get_float(get_cell_by_stat(row, cell))
+            for cell in int_cells:
+                if get_cell_by_stat(row, cell):
+                    data[season][cell] = get_int(get_cell_by_stat(row, cell))
 
-        for cell in str_cells:
-            if get_cell_by_stat(row, cell):
-                data[season][cell] = get_text(get_cell_by_stat(row, cell))
+            for cell in float_cells:
+                if get_cell_by_stat(row, cell):
+                    data[season][cell] = get_float(get_cell_by_stat(row, cell))
+
+            for cell in str_cells:
+                if get_cell_by_stat(row, cell):
+                    data[season][cell] = get_text(get_cell_by_stat(row, cell))
 
 
 if __name__ == "__main__":
     # scrape_player(
     #     "https://fbref.com/en/players/38c7feef/Alex-Oxlade-Chamberlain", "oxlade.csv"
     # )
+    scrape_single_match(
+        "https://fbref.com/en/matches/a54e56e3/Burnley-Manchester-City-February-3-2018-Premier-League",
+        "match.csv",
+    )
+    # scrape_all_single_matches_no_stop()
