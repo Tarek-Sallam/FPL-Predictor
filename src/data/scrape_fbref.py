@@ -8,6 +8,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException
 import unicodedata
+from bs4 import BeautifulSoup
 
 
 def get_cell_by_stat(row, stat_name):
@@ -148,7 +149,6 @@ def scrape_all_matches(start_year=2000, end_year=2024, output_folder="./data/raw
 def scrape_single_match(url, output_csv):
     int_cols = [
         "shirtnumber",
-        "age",
         "minutes",
         "goals",
         "pens_made",
@@ -157,20 +157,28 @@ def scrape_single_match(url, output_csv):
         "shots_on_target",
         "cards_yellow",
         "cards_red",
-        "cards_yellow_red",
+        "touches",
+        "tackles",
+        "interceptions",
+        "blocks",
+        "sca",
+        "gca",
+        "carries",
+        "progressive_carries",
         "take_ons",
         "take_ons_won",
-        "take_ons_tackled",
-        "assists",
-        "assisted_shots",
         "passes_completed",
         "passes",
+        "passes_total_distance",
+        "passes_progressive_distance",
         "passes_completed_short",
         "passes_short",
         "passes_completed_medium",
         "passes_medium",
         "passes_completed_long",
         "passes_long",
+        "assists",
+        "assisted_shots",
         "passes_into_final_third",
         "passes_into_penalty_area",
         "crosses_into_penalty_area",
@@ -186,11 +194,13 @@ def scrape_single_match(url, output_csv):
         "corner_kicks_in",
         "corner_kicks_out",
         "corner_kicks_straight",
+        "passes_completed",
         "passes_offsides",
         "passes_blocked",
         "tackles",
         "tackles_won",
         "tackles_def_3rd",
+        "tackles_mid_3rd",
         "tackles_att_3rd",
         "challenge_tackles",
         "challenges",
@@ -209,7 +219,12 @@ def scrape_single_match(url, output_csv):
         "touches_att_3rd",
         "touches_att_pen_area",
         "touches_live_ball",
+        "take_ons",
+        "take_ons_won",
+        "take_ons_tackled",
         "carries",
+        "carries_distance",
+        "carries_progressive_distance",
         "progressive_carries",
         "carries_into_final_third",
         "carries_into_penalty_area",
@@ -217,60 +232,38 @@ def scrape_single_match(url, output_csv):
         "dispossessed",
         "passes_received",
         "progressive_passes_received",
+        "cards_yellow",
+        "cards_red",
+        "cards_yellow_red",
         "fouls",
         "fouled",
         "offsides",
+        "crosses",
+        "interceptions",
+        "tackles_won",
         "pens_won",
         "pens_conceded",
         "own_goals",
         "ball_recoveries",
         "aerials_won",
         "aerials_lost",
-        # GOALKEEPER counting fields
-        "gk_shots_on_target_against",
-        "gk_goals_against",
-        "gk_saves",
-        "gk_passes_completed_launched",
-        "gk_passes_launched",
-        "gk_passes",
-        "gk_passes_throws",
-        "gk_goal_kicks",
-        "gk_crosses",
-        "gk_crosses_stopped",
     ]
-
     float_cols = [
+        "xg",
+        "npxg",
+        "xg_assist",
         "passes_pct",
         "passes_pct_short",
         "passes_pct_medium",
         "passes_pct_long",
-        "xg",
-        "npxg",
         "xg_assist",
         "pass_xa",
-        "sca",
-        "gca",
+        "challenge_tackles_pct",
         "take_ons_won_pct",
         "take_ons_tackled_pct",
-        "carries_distance",
-        "carries_progressive_distance",
-        "passes_total_distance",
-        "passes_progressive_distance",
         "aerials_won_pct",
-        # GK percentage and distance fields
-        "gk_save_pct",
-        "gk_psxg",
-        "gk_passes_pct_launched",
-        "gk_pct_passes_launched",
-        "gk_passes_length_avg",
-        "gk_pct_goal_kicks_launched",
-        "gk_goal_kick_length_avg",
-        "gk_crosses_stopped_pct",
-        "gk_def_actions_outside_pen_area",
-        "gk_avg_distance_def_actions",
-        # Percentages from defensive
-        "challenge_tackles_pct",
     ]
+    string_cols = ["player", "nationality", "position", "age" "team" "formation"]
 
     options = webdriver.ChromeOptions()
     options.add_argument("--headless")
@@ -284,434 +277,102 @@ def scrape_single_match(url, output_csv):
 
     data = {}
 
-    WebDriverWait(driver, 20).until(
+    WebDriverWait(driver, 30).until(
         EC.presence_of_all_elements_located(
-            (By.CSS_SELECTOR, "div.lineup table tbody tr")
+            (By.CSS_SELECTOR, "div.lineup table tbody tr, table.stats_table tbody tr")
         )
     )
     time.sleep(3)
 
-    lineup_tables = driver.find_elements(By.CSS_SELECTOR, "div.lineup table")
-    for table in lineup_tables:
-        team = " ".join(
-            table.find_element(By.CSS_SELECTOR, "tbody th").text.strip().split(" ")[:-1]
-        )
-        players = table.find_elements(By.CSS_SELECTOR, "tbody td a")
-        for player in players:
-            name = player.text.strip()
-            href = player.get_attribute("href")
-            if not href.startswith("https://fbref.com"):
-                href = "https://fbref.com" + href
-            parts = href.split("/")
-            href = f"https://fbref.com/en/players/{parts[5]}"
-            data[href] = {
-                "match_href": url,
-                "name": name,
-                "team": team,
-                "href": href,
-            }
-
-    WebDriverWait(driver, 20).until(
-        EC.presence_of_all_elements_located(
-            (By.CSS_SELECTOR, "table.stats_table tbody tr")
-        )
+    tables = driver.find_elements(
+        By.CSS_SELECTOR, "div.lineup + table, table.stats_table"
     )
-    time.sleep(3)
-    tables = driver.find_elements(By.CSS_SELECTOR, "table.stats_table")
+
     for table in tables:
-        if table.get_attribute("id").split("_")[0] == "shots":
+
+        table_id = table.get_attribute("id")
+        if table_id and table_id.split("_")[0] == "shots":
             continue
 
-        print(table.get_attribute("id"))
-        is_keeper = table.get_attribute("id").split("_")[0] == "keeper"
-        table_type = table.get_attribute("id").split("_")[-1]
+        is_lineup = False
+        if table.get_attribute("class") == "lineup":
+            is_lineup = True
 
-        rows = table.find_elements(By.CSS_SELECTOR, "tbody tr")
+        html = table.get_attribute("outerHTML")
+        soup = BeautifulSoup(html, "html.parser")
+        rows = soup.select("tbody tr")
+
+        if is_lineup:
+            team = soup.select("tbody tr th")[0].get_text(strip=True)
+            formation = team[1]
+            team = team[0]
 
         for row in rows:
+            player_dict = {}
+            if is_lineup:
+                player_dict["team"] = team
+                player_dict["formation"] = formation
+                for cell in row.find_all(["td"]):
+                    stat = cell.get("data-stat")
+                    text = cell.get_text(strip=True)
+                    player_dict[stat] = text
+                    a = cell.find("a")
+                    if a:
+                        player_dict["player_href"] = a.get("href")
+                        player_dict["player"] = cell.get_text(strip=True)
+            else:
+                for cell in row.find_all(["td", "th"]):
+                    stat = cell.get("data-stat")
+                    if not stat:
+                        continue
 
-            name_el = row.find_element(By.CSS_SELECTOR, "th[data-stat='player'] a")
-            href = name_el.get_attribute("href")
+                    text = cell.get_text(strip=True)
+                    player_dict[stat] = text
+
+                    a = cell.find("a")
+                    if a:
+                        player_dict[stat + "_href"] = a.get("href")
+
+            if not player_dict:
+                continue
+
+            for col in int_cols:
+                if col in player_dict:
+                    try:
+                        player_dict[col] = int(player_dict[col])
+                    except:
+                        player_dict[col] = 0
+
+            for col in float_cols:
+                if col in player_dict:
+                    try:
+                        player_dict[col] = float(player_dict[col])
+                    except:
+                        player_dict[col] = 0.0
+
+            href = player_dict.get("player_href")
             if not href.startswith("https://fbref.com"):
                 href = "https://fbref.com" + href
-            parts = href.split("/")
-            href = f"https://fbref.com/en/players/{parts[5]}"
-            player = data[href]
-            if is_keeper:
-                player.update(
-                    {
-                        "gk_shots_on_target_against": get_cell_by_stat(
-                            row, "gk_shots_on_target_against"
-                        ).text.strip(),
-                        "gk_goals_against": get_cell_by_stat(
-                            row, "gk_goals_against"
-                        ).text.strip(),
-                        "gk_saves": get_cell_by_stat(row, "gk_saves").text.strip(),
-                        "gk_save_pct": get_cell_by_stat(
-                            row, "gk_save_pct"
-                        ).text.strip(),
-                        "gk_psxg": get_cell_by_stat(row, "gk_psxg").text.strip(),
-                        "gk_passes_completed_launched": get_cell_by_stat(
-                            row, "gk_passes_completed_launched"
-                        ).text.strip(),
-                        "gk_passes_launched": get_cell_by_stat(
-                            row, "gk_passes_launched"
-                        ).text.strip(),
-                        "gk_passes_pct_launched": get_cell_by_stat(
-                            row, "gk_passes_pct_launched"
-                        ).text.strip(),
-                        "gk_passes": get_cell_by_stat(row, "gk_passes").text.strip(),
-                        "gk_passes_throws": get_cell_by_stat(
-                            row, "gk_passes_throws"
-                        ).text.strip(),
-                        "gk_pct_passes_launched": get_cell_by_stat(
-                            row, "gk_pct_passes_launched"
-                        ).text.strip(),
-                        "gk_passes_length_avg": get_cell_by_stat(
-                            row, "gk_passes_length_avg"
-                        ).text.strip(),
-                        "gk_goal_kicks": get_cell_by_stat(
-                            row, "gk_goal_kicks"
-                        ).text.strip(),
-                        "gk_pct_goal_kicks_launched": get_cell_by_stat(
-                            row, "gk_pct_goal_kicks_launched"
-                        ).text.strip(),
-                        "gk_goal_kick_length_avg": get_cell_by_stat(
-                            row, "gk_goal_kick_length_avg"
-                        ).text.strip(),
-                        "gk_crosses": get_cell_by_stat(row, "gk_crosses"),
-                        "gk_crosses_stopped": get_cell_by_stat(
-                            row, "gk_crosses_stopped"
-                        ).text.strip(),
-                        "gk_crosses_stopped_pct": get_cell_by_stat(
-                            row, "gk_crosses_stopped_pct"
-                        ).text.strip(),
-                        "gk_def_actions_outside_pen_area": get_cell_by_stat(
-                            row, "gk_def_actions_outside_pen_area"
-                        ).text.strip(),
-                        "gk_avg_distance_def_actions": get_cell_by_stat(
-                            row, "gk_avg_distance_def_actions"
-                        ).text.strip(),
-                    }
-                )
+            hash = href.split("/")[5]
+            href = f"https://fbref.com/en/players/{hash}"
+            player_dict["player_href"] = href
+            if href not in data:
+                data[href] = {}
 
-            else:
-                if table_type == "summary":
-                    player.update(
-                        {
-                            "shirtnumber": get_cell_by_stat(
-                                row, "shirtnumber"
-                            ).text.strip(),
-                            "nationality": get_cell_by_stat(
-                                row, "nationality"
-                            ).text.strip(),
-                            "positions": get_cell_by_stat(row, "position")
-                            .text.strip()
-                            .split(","),
-                            "age": get_cell_by_stat(row, "age").text.strip(),
-                            "minutes": get_cell_by_stat(row, "minutes").text.strip(),
-                            "goals": get_cell_by_stat(row, "goals").text.strip(),
-                            "pens_made": get_cell_by_stat(
-                                row, "pens_made"
-                            ).text.strip(),
-                            "pens_att": get_cell_by_stat(row, "pens_att").text.strip(),
-                            "shots": get_cell_by_stat(row, "shots").text.strip(),
-                            "shots_on_target": get_cell_by_stat(
-                                row, "shots_on_target"
-                            ).text.strip(),
-                            "xg": get_cell_by_stat(row, "xg").text.strip(),
-                            "npxg": get_cell_by_stat(row, "npxg").text.strip(),
-                            "sca": get_cell_by_stat(row, "sca").text.strip(),
-                            "gca": get_cell_by_stat(row, "gca").text.strip(),
-                        }
-                    )
-
-                elif table_type == "passing":
-                    player.update(
-                        {
-                            "passes_completed": get_cell_by_stat(
-                                row, "passes_completed"
-                            ).text.strip(),
-                            "passes": get_cell_by_stat(row, "passes").text.strip(),
-                            "passes_pct": get_cell_by_stat(
-                                row, "passes_pct"
-                            ).text.strip(),
-                            "passes_total_distance": get_cell_by_stat(
-                                row, "passes_total_distance"
-                            ).text.strip(),
-                            "passes_progressive_distance": get_cell_by_stat(
-                                row, "passes_progressive_distance"
-                            ).text.strip(),
-                            "passes_completed_short": get_cell_by_stat(
-                                row, "passes_completed_short"
-                            ).text.strip(),
-                            "passes_short": get_cell_by_stat(
-                                row, "passes_short"
-                            ).text.strip(),
-                            "passes_pct_short": get_cell_by_stat(
-                                row, "passes_pct_short"
-                            ).text.strip(),
-                            "passes_completed_medium": get_cell_by_stat(
-                                row, "passes_completed_medium"
-                            ).text.strip(),
-                            "passes_medium": get_cell_by_stat(
-                                row, "passes_medium"
-                            ).text.strip(),
-                            "passes_pct_medium": get_cell_by_stat(
-                                row, "passes_pct_medium"
-                            ).text.strip(),
-                            "passes_completed_long": get_cell_by_stat(
-                                row, "passes_completed_long"
-                            ).text.strip(),
-                            "passes_long": get_cell_by_stat(
-                                row, "passes_long"
-                            ).text.strip(),
-                            "passes_pct_long": get_cell_by_stat(
-                                row, "passes_pct_long"
-                            ).text.strip(),
-                            "assists": get_cell_by_stat(row, "assists").text.strip(),
-                            "xg_assist": get_cell_by_stat(
-                                row, "xg_assist"
-                            ).text.strip(),
-                            "pass_xa": get_cell_by_stat(row, "pass_xa").text.strip(),
-                            "assisted_shots": get_cell_by_stat(
-                                row, "assisted_shots"
-                            ).text.strip(),
-                            "passes_into_final_third": get_cell_by_stat(
-                                row, "passes_into_final_third"
-                            ).text.strip(),
-                            "passes_into_penalty_area": get_cell_by_stat(
-                                row, "passes_into_penalty_area"
-                            ).text.strip(),
-                            "crosses_into_penalty_area": get_cell_by_stat(
-                                row, "crosses_into_penalty_area"
-                            ).text.strip(),
-                            "progressive_passes": get_cell_by_stat(
-                                row, "progressive_passes"
-                            ).text.strip(),
-                        }
-                    )
-
-                elif table_type == "types":
-                    player.update(
-                        {
-                            "passes_live": get_cell_by_stat(
-                                row, "passes_live"
-                            ).text.strip(),
-                            "passes_dead": get_cell_by_stat(
-                                row, "passes_dead"
-                            ).text.strip(),
-                            "passes_free_kicks": get_cell_by_stat(
-                                row, "passes_free_kicks"
-                            ).text.strip(),
-                            "through_balls": get_cell_by_stat(
-                                row, "through_balls"
-                            ).text.strip(),
-                            "passes_switches": get_cell_by_stat(
-                                row, "passes_switches"
-                            ).text.strip(),
-                            "crosses": get_cell_by_stat(row, "crosses").text.strip(),
-                            "throw_ins": get_cell_by_stat(
-                                row, "throw_ins"
-                            ).text.strip(),
-                            "corner_kicks": get_cell_by_stat(
-                                row, "corner_kicks"
-                            ).text.strip(),
-                            "corner_kicks_in": get_cell_by_stat(
-                                row, "corner_kicks_in"
-                            ).text.strip(),
-                            "corner_kicks_out": get_cell_by_stat(
-                                row, "corner_kicks_out"
-                            ).text.strip(),
-                            "corner_kicks_straight": get_cell_by_stat(
-                                row, "corner_kicks_straight"
-                            ).text.strip(),
-                            "passes_completed": get_cell_by_stat(
-                                row, "passes_completed"
-                            ).text.strip(),
-                            "passes_offsides": get_cell_by_stat(
-                                row, "passes_offsides"
-                            ).text.strip(),
-                            "passes_blocked": get_cell_by_stat(
-                                row, "passes_blocked"
-                            ).text.strip(),
-                        }
-                    )
-                elif table_type == "defense":
-                    player.update(
-                        {
-                            "tackles": get_cell_by_stat(row, "tackles").text.strip(),
-                            "tackles_won": get_cell_by_stat(
-                                row, "tackles_won"
-                            ).text.strip(),
-                            "tackles_def_3rd": get_cell_by_stat(
-                                row, "tackles_def_3rd"
-                            ).text.strip(),
-                            "tackles_att_3rd": get_cell_by_stat(
-                                row, "tackles_att_3rd"
-                            ).text.strip(),
-                            "challenge_tackles": get_cell_by_stat(
-                                row, "challenge_tackles"
-                            ).text.strip(),
-                            "challenges": get_cell_by_stat(
-                                row, "challenges"
-                            ).text.strip(),
-                            "challenge_tackles_pct": get_cell_by_stat(
-                                row, "challenge_tackles_pct"
-                            ).text.strip(),
-                            "challenges_lost": get_cell_by_stat(
-                                row, "challenges_lost"
-                            ).text.strip(),
-                            "blocks": get_cell_by_stat(row, "blocks").text.strip(),
-                            "blocked_shots": get_cell_by_stat(
-                                row, "blocked_shots"
-                            ).text.strip(),
-                            "blocked_passes": get_cell_by_stat(
-                                row, "blocked_passes"
-                            ).text.strip(),
-                            "interceptions": get_cell_by_stat(
-                                row, "interceptions"
-                            ).text.strip(),
-                            "tackles_interceptions": get_cell_by_stat(
-                                row, "tackles_interceptions"
-                            ).text.strip(),
-                            "clearances": get_cell_by_stat(
-                                row, "clearances"
-                            ).text.strip(),
-                            "errors": get_cell_by_stat(row, "errors").text.strip(),
-                        }
-                    )
-
-                elif table_type == "possession":
-                    player.update(
-                        {
-                            "touches": get_cell_by_stat(row, "touches").text.strip(),
-                            "touches_def_pen_area": get_cell_by_stat(
-                                row, "touches_def_pen_area"
-                            ).text.strip(),
-                            "touches_def_3rd": get_cell_by_stat(
-                                row, "touches_def_3rd"
-                            ).text.strip(),
-                            "touches_mid_3rd": get_cell_by_stat(
-                                row, "touches_mid_3rd"
-                            ).text.strip(),
-                            "touches_att_3rd": get_cell_by_stat(
-                                row, "touches_att_3rd"
-                            ).text.strip(),
-                            "touches_att_pen_area": get_cell_by_stat(
-                                row, "touches_att_pen_area"
-                            ).text.strip(),
-                            "touches_live_ball": get_cell_by_stat(
-                                row, "touches_live_ball"
-                            ).text.strip(),
-                            "take_ons": get_cell_by_stat(row, "take_ons").text.strip(),
-                            "take_ons_won": get_cell_by_stat(
-                                row, "take_ons_won"
-                            ).text.strip(),
-                            "take_ons_won_pct": get_cell_by_stat(
-                                row, "take_ons_won_pct"
-                            ).text.strip(),
-                            "take_ons_tackled": get_cell_by_stat(
-                                row, "take_ons_tackled"
-                            ).text.strip(),
-                            "take_ons_tackled_pct": get_cell_by_stat(
-                                row, "take_ons_tackled_pct"
-                            ).text.strip(),
-                            "carries": get_cell_by_stat(row, "carries").text.strip(),
-                            "carries_distance": get_cell_by_stat(
-                                row, "carries_distance"
-                            ).text.strip(),
-                            "carries_progressive_distance": get_cell_by_stat(
-                                row, "carries_progressive_distance"
-                            ).text.strip(),
-                            "progressive_carries": get_cell_by_stat(
-                                row, "progressive_carries"
-                            ).text.strip(),
-                            "carries_into_final_third": get_cell_by_stat(
-                                row, "carries_into_final_third"
-                            ).text.strip(),
-                            "carries_into_penalty_area": get_cell_by_stat(
-                                row, "carries_into_penalty_area"
-                            ).text.strip(),
-                            "miscontrols": get_cell_by_stat(
-                                row, "miscontrols"
-                            ).text.strip(),
-                            "dispossessed": get_cell_by_stat(
-                                row, "dispossessed"
-                            ).text.strip(),
-                            "passes_received": get_cell_by_stat(
-                                row, "passes_received"
-                            ).text.strip(),
-                            "progressive_passes_received": get_cell_by_stat(
-                                row, "progressive_passes_received"
-                            ).text.strip(),
-                        }
-                    )
-
-                elif table_type == "misc":
-                    player.update(
-                        {
-                            "cards_yellow": get_cell_by_stat(
-                                row, "cards_yellow"
-                            ).text.strip(),
-                            "cards_red": get_cell_by_stat(
-                                row, "cards_red"
-                            ).text.strip(),
-                            "cards_yellow_red": get_cell_by_stat(
-                                row, "cards_yellow_red"
-                            ).text.strip(),
-                            "fouls": get_cell_by_stat(row, "fouls").text.strip(),
-                            "fouled": get_cell_by_stat(row, "fouled").text.strip(),
-                            "offsides": get_cell_by_stat(row, "offsides").text.strip(),
-                            "crosses": get_cell_by_stat(row, "crosses").text.strip(),
-                            "interceptions": get_cell_by_stat(
-                                row, "interceptions"
-                            ).text.strip(),
-                            "tackles_won": get_cell_by_stat(
-                                row, "tackles_won"
-                            ).text.strip(),
-                            "pens_won": get_cell_by_stat(row, "pens_won").text.strip(),
-                            "pens_conceded": get_cell_by_stat(
-                                row, "pens_conceded"
-                            ).text.strip(),
-                            "own_goals": get_cell_by_stat(
-                                row, "own_goals"
-                            ).text.strip(),
-                            "ball_recoveries": get_cell_by_stat(
-                                row, "ball_recoveries"
-                            ).text.strip(),
-                            "aerials_won": get_cell_by_stat(
-                                row, "aerials_won"
-                            ).text.strip(),
-                            "aerials_lost": get_cell_by_stat(
-                                row, "aerials_lost"
-                            ).text.strip(),
-                            "aerials_won_pct": get_cell_by_stat(
-                                row, "aerials_won_pct"
-                            ).text.strip(),
-                        }
-                    )
+            data[href].update(player_dict)
 
     for href in data:
         data[href].update(
             {
-                "href": href
+                "player_href": href
                 + "/"
-                + unicodedata.normalize("NFKD", data[href]["name"])
+                + unicodedata.normalize("NFKD", data[href]["player"])
                 .encode("ascii", "ignore")
                 .decode()
                 .replace(" ", "-")
             }
         )
     df = pd.DataFrame.from_dict(data, orient="index")
-
-    for col in int_cols:
-        if col in df.columns:
-            df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0).astype(int)
-
-    for col in float_cols:
-        if col in df.columns:
-            df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0.0)
     df.to_csv(output_csv, index=False)
     print(f"Exported match to {output_csv}")
     driver.quit()
@@ -1128,6 +789,6 @@ def scrape_player(url, output_csv):
 
 
 if __name__ == "__main__":
-    scrape_player(
-        "https://fbref.com/en/players/38c7feef/Alex-Oxlade-Chamberlain", "oxlade.csv"
-    )
+    # scrape_player(
+    #     "https://fbref.com/en/players/38c7feef/Alex-Oxlade-Chamberlain", "oxlade.csv"
+    # )
