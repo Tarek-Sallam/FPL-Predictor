@@ -318,7 +318,10 @@ def scrape_single_match(url, output_csv):
                 for cell in row.find_all(["td"]):
                     a = cell.find("a")
                     if a:
-                        player_dict["player_href"] = a.get("href")
+                        href = a.get("href")
+                        if not href.startswith("https://fbref.com"):
+                            href = "https://fbref.com" + href
+                        player_dict["player_href"] = href
                         player_dict["player"] = cell.get_text(strip=True)
 
             else:
@@ -332,17 +335,17 @@ def scrape_single_match(url, output_csv):
 
                     a = cell.find("a")
                     if a:
-                        player_dict[stat + "_href"] = a.get("href")
+                        href = a.get("href")
+                        if not href.startswith("https://fbref.com"):
+                            href = "https://fbref.com" + href
+                        player_dict[stat + "_href"] = href
 
             if not player_dict:
                 continue
 
             href = player_dict.get("player_href")
-            if not href.startswith("https://fbref.com"):
-                href = "https://fbref.com" + href
             hash = href.split("/")[5]
             href = f"https://fbref.com/en/players/{hash}"
-            player_dict["player_href"] = href
             if href not in data:
                 data[href] = {}
 
@@ -769,26 +772,31 @@ def scrape_player(url, output_csv):
         html = table.get_attribute("outerHTML")
         soup = BeautifulSoup(html, "html.parser")
         rows = soup.select("tbody tr")
+
         for row in rows:
             season_dict = {}
             season = row.find_elements(By.TAG_NAME, "th")[0].text.strip()
             print(season)
 
-            for cell in href_cells:
-                if get_cell_by_stat(row, cell):
-                    data[season][cell] = get_href(get_cell_by_stat(row, cell))
+            for cell in row.find_all(["td"]):
+                stat = cell.get("data-stat")
+                if not stat:
+                    continue
 
-            for cell in int_cells:
-                if get_cell_by_stat(row, cell):
-                    data[season][cell] = get_int(get_cell_by_stat(row, cell))
+                text = cell.get_text(strip=True)
+                season_dict[stat] = text
 
-            for cell in float_cells:
-                if get_cell_by_stat(row, cell):
-                    data[season][cell] = get_float(get_cell_by_stat(row, cell))
+                a = cell.find("a")
+                if a:
+                    season_dict[stat + "_href"] = a.get("href")
 
-            for cell in str_cells:
-                if get_cell_by_stat(row, cell):
-                    data[season][cell] = get_text(get_cell_by_stat(row, cell))
+            if not season_dict:
+                continue
+
+            if season not in data:
+                data[season] = {"player_href": url}
+
+            data[season].update(season_dict)
 
 
 if __name__ == "__main__":
