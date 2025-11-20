@@ -18,6 +18,38 @@ def get_cell_by_stat(row, stat_name):
         return None
 
 
+def get_int(cell):
+    if cell is None:
+        return 0
+    text = cell.text.strip()
+    if not text:
+        return 0
+    text = text.replace(",", "")
+    return int(text or 0)
+
+
+def get_float(cell):
+    if cell is None:
+        return 0.0
+    text = cell.text.strip()
+    if not text:
+        return 0.0
+    text = text.replace(",", "")
+    return float(text or 0.0)
+
+
+def get_text(cell):
+    if cell is None:
+        return ""
+    return cell.text.strip()
+
+
+def get_href(cell):
+    if cell is None:
+        return ""
+    return cell.get_attribute("href") if cell.get_attribute("href") else ""
+
+
 def scrape_matches(url, output_csv):
     options = webdriver.ChromeOptions()
     options.add_argument("--headless")
@@ -828,2286 +860,271 @@ def scrape_player(url, output_csv):
     )
     time.sleep(3)
 
-    tables = driver.find_elements(By.CSS_SELECTOR, "table.stats_table")
+    rows = driver.find_elements(By.CSS_SELECTOR, "table.stats_table tr")
     data = {}
 
-    for table in tables:
-        print(table.get_attribute("id"))
-        rows = table.find_elements(By.CSS_SELECTOR, "tbody tr")
-        for row in rows:
-            table_type = table.get_attribute("id").split("_")[0:3]
-            if table_type[0] == "wages" or table_type[0] == "all":
-                table_type == "wages"
-            elif table_type[2] == "types":
-                table_type = "passing_types"
-            elif table_type[2] == "summary":
-                table_type = "keeper_summary"
-            elif table_type[2] == "adv":
-                table_type = "keeper_adv"
-            else:
-                table_type = table_type[1]
+    int_cells = [
+        "age",
+        "games",
+        "games_starts",
+        "minutes",
+        "assists",
+        "goals_assists",
+        "goals_pens",
+        "pens_made",
+        "pens_att",
+        "cards_yellow",
+        "cards_red",
+        "progressive_carries",
+        "progressive_passes",
+        "progressive_passes_received",
+        # Shooting
+        "goals",
+        "shots",
+        "shots_on_target",
+        "shots_free_kicks",
+        # Passing
+        "passes_completed",
+        "passes",
+        "passes_completed_short",
+        "passes_short",
+        "passes_completed_medium",
+        "passes_medium",
+        "passes_completed_long",
+        "passes_long",
+        "assisted_shots",
+        "passes_into_final_third",
+        "passes_into_penalty_area",
+        "crosses_into_penalty_area",
+        # Passing Types
+        "passes_live",
+        "passes_dead",
+        "passes_free_kicks",
+        "through_balls",
+        "passes_switches",
+        "crosses",
+        "throw_ins",
+        "corner_kicks",
+        "corner_kicks_in",
+        "corner_kicks_out",
+        "corner_kicks_straight",
+        "passes_offsides",
+        "passes_blocked",
+        # GCA
+        "sca",
+        "sca_passes_live",
+        "sca_passes_dead",
+        "sca_take_ons",
+        "sca_shots",
+        "sca_fouled",
+        "sca_defense",
+        "gca",
+        "gca_passes_live",
+        "gca_passes_dead",
+        "gca_take_ons",
+        "gca_shots",
+        "gca_fouled",
+        "gca_defense",
+        # Defense
+        "tackles",
+        "tackles_won",
+        "tackles_def_3rd",
+        "tackles_mid_3rd",
+        "tackles_att_3rd",
+        "challenge_tackles",
+        "challenges",
+        "challenges_lost",
+        "blocks",
+        "blocked_shots",
+        "blocked_passes",
+        "interceptions",
+        "tackles_interceptions",
+        "clearances",
+        "errors",
+        # Possession
+        "touches",
+        "touches_def_pen_area",
+        "touches_def_3rd",
+        "touches_mid_3rd",
+        "touches_att_3rd",
+        "touches_att_pen_area",
+        "touches_live_ball",
+        "take_ons",
+        "take_ons_won",
+        "take_ons_tackled",
+        "carries",
+        "carries_into_final_third",
+        "carries_into_penalty_area",
+        "miscontrols",
+        "dispossessed",
+        "passes_received",
+        "progressive_passes_received",
+        "games",
+        "minutes",
+        "games_starts",
+        "games_complete",
+        "games_subs",
+        "unused_subs",
+        "on_goals_for",
+        "on_goals_against",
+        # Misc
+        "cards_yellow_red",
+        "fouls",
+        "fouled",
+        "offsides",
+        "crosses",
+        "pens_won",
+        "pens_conceded",
+        "own_goals",
+        "ball_recoveries",
+        "aerials_won",
+        "aerials_lost",
+        "dom_lg_games",
+        "dom_lg_minutes",
+        "dom_lg_goals",
+        "dom_lg_assists",
+        "dom_cup_games",
+        "dom_cup_minutes",
+        "dom_cup_goals",
+        "dom_cup_assists",
+        "intl_cup_games",
+        "intl_cup_minutes",
+        "intl_cup_goals",
+        "intl_cup_assists",
+        "all_games",
+        "all_minutes",
+        "all_goals",
+        "all_assists",
+        # Keeper
+        "gk_games",
+        "gk_games_starts",
+        "gk_minutes",
+        "gk_goals_against",
+        "gk_shots_on_target_against",
+        "gk_saves",
+        "gk_wins",
+        "gk_ties",
+        "gk_losses",
+        "gk_clean_sheets",
+        "gk_pens_att",
+        "gk_pens_allowed",
+        "gk_pens_saved",
+        "gk_pens_missed",
+        "gk_goals_against",
+        "gk_pens_allowed",
+        "gk_free_kick_goals_against",
+        "gk_corner_kick_goals_against",
+        "gk_own_goals_against",
+        "gk_passes_completed_launched",
+        "gk_passes_launched",
+        "gk_passes",
+        "gk_passes_throws",
+        "gk_goal_kicks",
+        "gk_crosses",
+        "gk_crosses_stopped",
+        "gk_def_actions_outside_pen_area",
+    ]
+    href_cells = ["team_href", "country_href"]
+    float_cells = [
+        "minutes_90s",
+        "xg",
+        "npxg",
+        "xg_assist",
+        "npxg_assist",
+        "goals_per90",
+        "assists_per90",
+        "goals_assists_per90",
+        "goals_pens_per90",
+        "goals_assists_pens_per90",
+        "xg_per90",
+        "xg_assist_per90",
+        "xg_xg_assist_per90",
+        "npxg_per90",
+        "npxg_xg_assist_per90",
+        "shots_per90",
+        "shots_on_target_per90",
+        "goals_per_shot",
+        "goals_per_shot_on_target",
+        "average_shot_distance",
+        "xg_net",
+        "npxg_net",
+        "npxg_per_shot",
+        # Passing
+        "passes_pct",
+        "passes_total_distance",
+        "passes_progressive_distance",
+        "pass_xa",
+        "xg_assist_net",
+        "sca_per90",
+        "gca_per90",
+        "challenge_tackles_pct",
+        # Possession
+        "take_ons_won_pct",
+        "take_ons_tackled_pct",
+        "carries_distance",
+        "carries_progressive_distance",
+        "minutes_per_game",
+        "minutes_pct",
+        "minutes_per_start",
+        "minutes_per_sub",
+        "points_per_game",
+        "plus_minus",
+        "plus_minus_per90",
+        "plus_minus_wowy",
+        "on_xg_for",
+        "on_xg_against",
+        "xg_plus_minus",
+        "xg_plus_minus_per90",
+        "xg_plus_minus_wowy",
+        # Misc
+        "aerials_won_pct",
+        "gk_pens_save_pct",
+        "minutes_90s",
+        "gk_goals_against_per90",
+        "gk_save_pct",
+        "gk_clean_sheets_pct",
+        "shots_on_target_pct",
+        "passes_pct",
+        "passes_pct_short",
+        "passes_pct_medium",
+        "passes_pct_long",
+        "minutes_90s",
+        "gk_psxg",
+        "gk_psnpxg_per_shot_on_target_against",
+        "gk_psxg_net",
+        "gk_psxg_net_per90",
+        "gk_passes_pct_launched",
+        "gk_pct_passes_launched",
+        "gk_passes_length_avg",
+        "gk_pct_goal_kicks_launched",
+        "gk_goal_kick_length_avg",
+        "gk_crosses_stopped_pct",
+        "gk_def_actions_outside_pen_area_per90",
+        "gk_avg_distance_def_actions",
+    ]
+    str_cells = ["year_id", "weekly_wages", "annual_wages"]
 
-            season = row.find_elements(By.TAG_NAME, "th")[0].text.strip()
+    for row in rows:
+        season = row.find_elements(By.TAG_NAME, "th")[0].text.strip()
+        print(season)
+        if not (season in data):
+            data[season] = {"season": season}
 
-            if not (season in data):
-                data[season] = {"season": season}
+        for cell in href_cells:
+            if get_cell_by_stat(row, cell):
+                data[season][cell] = get_href(get_cell_by_stat(row, cell))
 
-            if table_type == "standard":
-                data[season].update(
-                    {
-                        "age": int(
-                            (
-                                get_cell_by_stat(row, "age")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "age")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "team": str(
-                            (
-                                get_cell_by_stat(row, "team").text.strip()
-                                if get_cell_by_stat(row, "team")
-                                else ""
-                            )
-                            or ""
-                        ),
-                        "team_href": (
-                            get_cell_by_stat(row, "team").get_attribute("href")
-                            if get_cell_by_stat(row, "team")
-                            else None
-                        ),
-                        "country": str(
-                            (
-                                get_cell_by_stat(row, "country").text.strip()
-                                if get_cell_by_stat(row, "country")
-                                else ""
-                            )
-                            or ""
-                        ),
-                        "country_href": (
-                            get_cell_by_stat(row, "country").get_attribute("href")
-                            if get_cell_by_stat(row, "country")
-                            else None
-                        ),
-                        "comp_level": str(
-                            (
-                                get_cell_by_stat(row, "comp_level").text.strip()
-                                if get_cell_by_stat(row, "comp_level")
-                                else ""
-                            )
-                            or ""
-                        ),
-                        "lg_finish": str(
-                            (
-                                get_cell_by_stat(row, "lg_finish").text.strip()
-                                if get_cell_by_stat(row, "lg_finish")
-                                else ""
-                            )
-                            or ""
-                        ),
-                        "games": int(
-                            (
-                                get_cell_by_stat(row, "games")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "games")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "games_starts": int(
-                            (
-                                get_cell_by_stat(row, "games_starts")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "games_starts")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "minutes": int(
-                            (
-                                get_cell_by_stat(row, "minutes")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "minutes")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "minutes_90s": float(
-                            (
-                                get_cell_by_stat(row, "minutes_90s")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "minutes_90s")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "assists": int(
-                            (
-                                get_cell_by_stat(row, "assists")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "assists")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "goals_assists": int(
-                            (
-                                get_cell_by_stat(row, "goals_assists")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "goals_assists")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "goals_pens": int(
-                            (
-                                get_cell_by_stat(row, "goals_pens")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "goals_pens")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "pens_made": int(
-                            (
-                                get_cell_by_stat(row, "pens_made")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "pens_made")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "pens_att": int(
-                            (
-                                get_cell_by_stat(row, "pens_att")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "pens_att")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "cards_yellow": int(
-                            (
-                                get_cell_by_stat(row, "cards_yellow")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "cards_yellow")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "cards_red": int(
-                            (
-                                get_cell_by_stat(row, "cards_red")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "cards_red")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "xg": float(
-                            (
-                                get_cell_by_stat(row, "xg").text.strip()
-                                if get_cell_by_stat(row, "xg")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "npxg": float(
-                            (
-                                get_cell_by_stat(row, "npxg").text.strip()
-                                if get_cell_by_stat(row, "npxg")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "xg_assist": float(
-                            (
-                                get_cell_by_stat(row, "xg_assist").text.strip()
-                                if get_cell_by_stat(row, "xg_assist")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "npxg_assist": float(
-                            (
-                                get_cell_by_stat(row, "npxg_assist")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "npxg_assist")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "progressive_carries": int(
-                            (
-                                get_cell_by_stat(row, "progressive_carries")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "progressive_carries")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "progressive_passes": int(
-                            (
-                                get_cell_by_stat(row, "progressive_passes")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "progressive_passes")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "progressive_passes_received": int(
-                            (
-                                get_cell_by_stat(row, "progressive_passes_received")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "progressive_passes_received")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "goals_per90": float(
-                            (
-                                get_cell_by_stat(row, "goals_per90").text.strip()
-                                if get_cell_by_stat(row, "goals_per90")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "assists_per90": float(
-                            (
-                                get_cell_by_stat(row, "assists_per90").text.strip()
-                                if get_cell_by_stat(row, "assists_per90")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "goals_assists_per90": float(
-                            (
-                                get_cell_by_stat(
-                                    row, "goals_assists_per90"
-                                ).text.strip()
-                                if get_cell_by_stat(row, "goals_assists_per90")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "goals_pens_per90": float(
-                            (
-                                get_cell_by_stat(row, "goals_pens_per90").text.strip()
-                                if get_cell_by_stat(row, "goals_pens_per90")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "goals_assists_pens_per90": float(
-                            (
-                                get_cell_by_stat(
-                                    row, "goals_assists_pens_per90"
-                                ).text.strip()
-                                if get_cell_by_stat(row, "goals_assists_pens_per90")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "xg_per90": float(
-                            (
-                                get_cell_by_stat(row, "xg_per90").text.strip()
-                                if get_cell_by_stat(row, "xg_per90")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "xg_assist_per90": float(
-                            (
-                                get_cell_by_stat(row, "xg_assist_per90").text.strip()
-                                if get_cell_by_stat(row, "xg_assist_per90")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "xg_xg_assist_per90": float(
-                            (
-                                get_cell_by_stat(row, "xg_xg_assist_per90").text.strip()
-                                if get_cell_by_stat(row, "xg_xg_assist_per90")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "npxg_per90": float(
-                            (
-                                get_cell_by_stat(row, "npxg_per90").text.strip()
-                                if get_cell_by_stat(row, "npxg_per90")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "npxg_xg_assist_per90": float(
-                            (
-                                get_cell_by_stat(
-                                    row, "npxg_xg_assist_per90"
-                                ).text.strip()
-                                if get_cell_by_stat(row, "npxg_xg_assist_per90")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                    }
-                )
+        for cell in int_cells:
+            if get_cell_by_stat(row, cell):
+                data[season][cell] = get_int(get_cell_by_stat(row, cell))
 
-            elif table_type == "shooting":
-                data[season].update(
-                    {
-                        "year_id": str(
-                            (
-                                get_cell_by_stat(row, "year_id").text.strip()
-                                if get_cell_by_stat(row, "year_id")
-                                else ""
-                            )
-                            or ""
-                        ),
-                        "goals": int(
-                            (
-                                get_cell_by_stat(row, "goals")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "goals")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "shots": int(
-                            (
-                                get_cell_by_stat(row, "shots")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "shots")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "shots_on_target": int(
-                            (
-                                get_cell_by_stat(row, "shots_on_target")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "shots_on_target")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "shots_on_target_pct": float(
-                            (
-                                get_cell_by_stat(
-                                    row, "shots_on_target_pct"
-                                ).text.strip()
-                                if get_cell_by_stat(row, "shots_on_target_pct")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "shots_per90": float(
-                            (
-                                get_cell_by_stat(row, "shots_per90").text.strip()
-                                if get_cell_by_stat(row, "shots_per90")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "shots_on_target_per90": float(
-                            (
-                                get_cell_by_stat(
-                                    row, "shots_on_target_per90"
-                                ).text.strip()
-                                if get_cell_by_stat(row, "shots_on_target_per90")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "goals_per_shot": float(
-                            (
-                                get_cell_by_stat(row, "goals_per_shot").text.strip()
-                                if get_cell_by_stat(row, "goals_per_shot")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "goals_per_shot_on_target": float(
-                            (
-                                get_cell_by_stat(
-                                    row, "goals_per_shot_on_target"
-                                ).text.strip()
-                                if get_cell_by_stat(row, "goals_per_shot_on_target")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "average_shot_distance": float(
-                            (
-                                get_cell_by_stat(
-                                    row, "average_shot_distance"
-                                ).text.strip()
-                                if get_cell_by_stat(row, "average_shot_distance")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "shots_free_kicks": int(
-                            (
-                                get_cell_by_stat(row, "shots_free_kicks")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "shots_free_kicks")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "xg_net": float(
-                            (
-                                get_cell_by_stat(row, "xg_net").text.strip()
-                                if get_cell_by_stat(row, "xg_net")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "npxg_net": float(
-                            (
-                                get_cell_by_stat(row, "npxg_net").text.strip()
-                                if get_cell_by_stat(row, "npxg_net")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "npxg_per_shot": float(
-                            (
-                                get_cell_by_stat(row, "npxg_per_shot").text.strip()
-                                if get_cell_by_stat(row, "npxg_per_shot")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                    }
-                )
-            elif table_type == "passing":
-                data[season].update(
-                    {
-                        "passes_completed": int(
-                            (
-                                get_cell_by_stat(row, "passes_completed")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "passes_completed")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "passes": int(
-                            (
-                                get_cell_by_stat(row, "passes")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "passes")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "passes_pct": float(
-                            (
-                                get_cell_by_stat(row, "passes_pct").text.strip()
-                                if get_cell_by_stat(row, "passes_pct")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "passes_total_distance": float(
-                            (
-                                get_cell_by_stat(
-                                    row, "passes_total_distance"
-                                ).text.strip()
-                                if get_cell_by_stat(row, "passes_total_distance")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "passes_progressive_distance": float(
-                            (
-                                get_cell_by_stat(
-                                    row, "passes_progressive_distance"
-                                ).text.strip()
-                                if get_cell_by_stat(row, "passes_progressive_distance")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "passes_completed_short": int(
-                            (
-                                get_cell_by_stat(row, "passes_completed_short")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "passes_completed_short")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "passes_short": int(
-                            (
-                                get_cell_by_stat(row, "passes_short")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "passes_short")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "passes_pct_short": float(
-                            (
-                                get_cell_by_stat(row, "passes_pct_short").text.strip()
-                                if get_cell_by_stat(row, "passes_pct_short")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "passes_completed_medium": int(
-                            (
-                                get_cell_by_stat(row, "passes_completed_medium")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "passes_completed_medium")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "passes_medium": int(
-                            (
-                                get_cell_by_stat(row, "passes_medium")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "passes_medium")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "passes_pct_medium": float(
-                            (
-                                get_cell_by_stat(row, "passes_pct_medium").text.strip()
-                                if get_cell_by_stat(row, "passes_pct_medium")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "passes_completed_long": int(
-                            (
-                                get_cell_by_stat(row, "passes_completed_long")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "passes_completed_long")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "passes_long": int(
-                            (
-                                get_cell_by_stat(row, "passes_long")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "passes_long")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "passes_pct_long": float(
-                            (
-                                get_cell_by_stat(row, "passes_pct_long").text.strip()
-                                if get_cell_by_stat(row, "passes_pct_long")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "pass_xa": float(
-                            (
-                                get_cell_by_stat(row, "pass_xa").text.strip()
-                                if get_cell_by_stat(row, "pass_xa")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "xg_assist_net": float(
-                            (
-                                get_cell_by_stat(row, "xg_assist_net").text.strip()
-                                if get_cell_by_stat(row, "xg_assist_net")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "assisted_shots": int(
-                            (
-                                get_cell_by_stat(row, "assisted_shots")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "assisted_shots")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "passes_into_final_third": int(
-                            (
-                                get_cell_by_stat(row, "passes_into_final_third")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "passes_into_final_third")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "passes_into_penalty_area": int(
-                            (
-                                get_cell_by_stat(row, "passes_into_penalty_area")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "passes_into_penalty_area")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "crosses_into_penalty_area": int(
-                            (
-                                get_cell_by_stat(row, "crosses_into_penalty_area")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "crosses_into_penalty_area")
-                                else 0
-                            )
-                            or 0
-                        ),
-                    }
-                )
+        for cell in float_cells:
+            if get_cell_by_stat(row, cell):
+                data[season][cell] = get_float(get_cell_by_stat(row, cell))
 
-            elif table_type == "passing_types":
-                data[season].update(
-                    {
-                        "passes_live": int(
-                            (
-                                get_cell_by_stat(row, "passes_live")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "passes_live")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "passes_dead": int(
-                            (
-                                get_cell_by_stat(row, "passes_dead")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "passes_dead")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "passes_free_kicks": int(
-                            (
-                                get_cell_by_stat(row, "passes_free_kicks")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "passes_free_kicks")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "through_balls": int(
-                            (
-                                get_cell_by_stat(row, "through_balls")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "through_balls")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "passes_switches": int(
-                            (
-                                get_cell_by_stat(row, "passes_switches")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "passes_switches")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "crosses": int(
-                            (
-                                get_cell_by_stat(row, "crosses")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "crosses")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "throw_ins": int(
-                            (
-                                get_cell_by_stat(row, "throw_ins")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "throw_ins")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "corner_kicks": int(
-                            (
-                                get_cell_by_stat(row, "corner_kicks")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "corner_kicks")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "corner_kicks_in": int(
-                            (
-                                get_cell_by_stat(row, "corner_kicks_in")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "corner_kicks_in")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "corner_kicks_out": int(
-                            (
-                                get_cell_by_stat(row, "corner_kicks_out")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "corner_kicks_out")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "corner_kicks_straight": int(
-                            (
-                                get_cell_by_stat(row, "corner_kicks_straight")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "corner_kicks_straight")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "passes_offsides": int(
-                            (
-                                get_cell_by_stat(row, "passes_offsides")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "passes_offsides")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "passes_blocked": int(
-                            (
-                                get_cell_by_stat(row, "passes_blocked")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "passes_blocked")
-                                else 0
-                            )
-                            or 0
-                        ),
-                    }
-                )
-
-            elif table_type == "gca":
-                data[season].update(
-                    {
-                        "sca": int(
-                            (
-                                get_cell_by_stat(row, "sca")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "sca")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "sca_per90": float(
-                            (
-                                get_cell_by_stat(row, "sca_per90").text.strip()
-                                if get_cell_by_stat(row, "sca_per90")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "sca_passes_live": int(
-                            (
-                                get_cell_by_stat(row, "sca_passes_live")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "sca_passes_live")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "sca_passes_dead": int(
-                            (
-                                get_cell_by_stat(row, "sca_passes_dead")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "sca_passes_dead")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "sca_take_ons": int(
-                            (
-                                get_cell_by_stat(row, "sca_take_ons")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "sca_take_ons")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "sca_shots": int(
-                            (
-                                get_cell_by_stat(row, "sca_shots")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "sca_shots")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "sca_fouled": int(
-                            (
-                                get_cell_by_stat(row, "sca_fouled")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "sca_fouled")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "sca_defense": int(
-                            (
-                                get_cell_by_stat(row, "sca_defense")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "sca_defense")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "gca": int(
-                            (
-                                get_cell_by_stat(row, "gca")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "gca")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "gca_per90": float(
-                            (
-                                get_cell_by_stat(row, "gca_per90").text.strip()
-                                if get_cell_by_stat(row, "gca_per90")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "gca_passes_live": int(
-                            (
-                                get_cell_by_stat(row, "gca_passes_live")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "gca_passes_live")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "gca_passes_dead": int(
-                            (
-                                get_cell_by_stat(row, "gca_passes_dead")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "gca_passes_dead")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "gca_take_ons": int(
-                            (
-                                get_cell_by_stat(row, "gca_take_ons")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "gca_take_ons")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "gca_shots": int(
-                            (
-                                get_cell_by_stat(row, "gca_shots")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "gca_shots")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "gca_fouled": int(
-                            (
-                                get_cell_by_stat(row, "gca_fouled")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "gca_fouled")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "gca_defense": int(
-                            (
-                                get_cell_by_stat(row, "gca_defense")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "gca_defense")
-                                else 0
-                            )
-                            or 0
-                        ),
-                    }
-                )
-
-            elif table_type == "defense":
-                data[season].update(
-                    {
-                        "tackles": int(
-                            (
-                                get_cell_by_stat(row, "tackles")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "tackles")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "tackles_won": int(
-                            (
-                                get_cell_by_stat(row, "tackles_won")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "tackles_won")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "tackles_def_3rd": int(
-                            (
-                                get_cell_by_stat(row, "tackles_def_3rd")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "tackles_def_3rd")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "tackles_mid_3rd": int(
-                            (
-                                get_cell_by_stat(row, "tackles_mid_3rd")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "tackles_mid_3rd")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "tackles_att_3rd": int(
-                            (
-                                get_cell_by_stat(row, "tackles_att_3rd")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "tackles_att_3rd")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "challenge_tackles": int(
-                            (
-                                get_cell_by_stat(row, "challenge_tackles")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "challenge_tackles")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "challenges": int(
-                            (
-                                get_cell_by_stat(row, "challenges")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "challenges")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "challenge_tackles_pct": float(
-                            (
-                                get_cell_by_stat(
-                                    row, "challenge_tackles_pct"
-                                ).text.strip()
-                                if get_cell_by_stat(row, "challenge_tackles_pct")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "challenges_lost": int(
-                            (
-                                get_cell_by_stat(row, "challenges_lost")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "challenges_lost")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "blocks": int(
-                            (
-                                get_cell_by_stat(row, "blocks")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "blocks")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "blocked_shots": int(
-                            (
-                                get_cell_by_stat(row, "blocked_shots")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "blocked_shots")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "blocked_passes": int(
-                            (
-                                get_cell_by_stat(row, "blocked_passes")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "blocked_passes")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "interceptions": int(
-                            (
-                                get_cell_by_stat(row, "interceptions")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "interceptions")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "tackles_interceptions": int(
-                            (
-                                get_cell_by_stat(row, "tackles_interceptions")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "tackles_interceptions")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "clearances": int(
-                            (
-                                get_cell_by_stat(row, "clearances")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "clearances")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "errors": int(
-                            (
-                                get_cell_by_stat(row, "errors")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "errors")
-                                else 0
-                            )
-                            or 0
-                        ),
-                    }
-                )
-
-            elif table_type == "possession":
-                data[season].update(
-                    {
-                        "touches": int(
-                            (
-                                get_cell_by_stat(row, "touches")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "touches")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "touches_def_pen_area": int(
-                            (
-                                get_cell_by_stat(row, "touches_def_pen_area")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "touches_def_pen_area")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "touches_def_3rd": int(
-                            (
-                                get_cell_by_stat(row, "touches_def_3rd")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "touches_def_3rd")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "touches_mid_3rd": int(
-                            (
-                                get_cell_by_stat(row, "touches_mid_3rd")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "touches_mid_3rd")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "touches_att_3rd": int(
-                            (
-                                get_cell_by_stat(row, "touches_att_3rd")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "touches_att_3rd")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "touches_att_pen_area": int(
-                            (
-                                get_cell_by_stat(row, "touches_att_pen_area")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "touches_att_pen_area")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "touches_live_ball": int(
-                            (
-                                get_cell_by_stat(row, "touches_live_ball")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "touches_live_ball")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "take_ons": int(
-                            (
-                                get_cell_by_stat(row, "take_ons")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "take_ons")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "take_ons_won": int(
-                            (
-                                get_cell_by_stat(row, "take_ons_won")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "take_ons_won")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "take_ons_won_pct": float(
-                            (
-                                get_cell_by_stat(row, "take_ons_won_pct").text.strip()
-                                if get_cell_by_stat(row, "take_ons_won_pct")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "take_ons_tackled": int(
-                            (
-                                get_cell_by_stat(row, "take_ons_tackled")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "take_ons_tackled")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "take_ons_tackled_pct": float(
-                            (
-                                get_cell_by_stat(
-                                    row, "take_ons_tackled_pct"
-                                ).text.strip()
-                                if get_cell_by_stat(row, "take_ons_tackled_pct")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "carries": int(
-                            (
-                                get_cell_by_stat(row, "carries")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "carries")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "carries_distance": float(
-                            (
-                                get_cell_by_stat(row, "carries_distance").text.strip()
-                                if get_cell_by_stat(row, "carries_distance")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "carries_progressive_distance": float(
-                            (
-                                get_cell_by_stat(
-                                    row, "carries_progressive_distance"
-                                ).text.strip()
-                                if get_cell_by_stat(row, "carries_progressive_distance")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "carries_into_final_third": int(
-                            (
-                                get_cell_by_stat(row, "carries_into_final_third")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "carries_into_final_third")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "carries_into_penalty_area": int(
-                            (
-                                get_cell_by_stat(row, "carries_into_penalty_area")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "carries_into_penalty_area")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "miscontrols": int(
-                            (
-                                get_cell_by_stat(row, "miscontrols")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "miscontrols")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "dispossessed": int(
-                            (
-                                get_cell_by_stat(row, "dispossessed")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "dispossessed")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "passes_received": int(
-                            (
-                                get_cell_by_stat(row, "passes_received")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "passes_received")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "progressive_passes_received": int(
-                            (
-                                get_cell_by_stat(row, "progressive_passes_received")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "progressive_passes_received")
-                                else 0
-                            )
-                            or 0
-                        ),
-                    }
-                )
-
-            elif table_type == "playing":
-                data[season].update(
-                    {
-                        "games": int(
-                            (
-                                get_cell_by_stat(row, "games")
-                                .text.strip()
-                                .replace(",", "")
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "games")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "minutes": int(
-                            (
-                                get_cell_by_stat(row, "minutes")
-                                .text.strip()
-                                .replace(",", "")
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "minutes")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "minutes_per_game": float(
-                            (
-                                get_cell_by_stat(row, "minutes_per_game")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "minutes_per_game")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "minutes_pct": float(
-                            (
-                                get_cell_by_stat(row, "minutes_pct").text.strip()
-                                if get_cell_by_stat(row, "minutes_pct")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "games_starts": int(
-                            (
-                                get_cell_by_stat(row, "games_starts")
-                                .text.strip()
-                                .replace(",", "")
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "games_starts")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "minutes_per_start": float(
-                            (
-                                get_cell_by_stat(row, "minutes_per_start").text.strip()
-                                if get_cell_by_stat(row, "minutes_per_start")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "games_complete": int(
-                            (
-                                get_cell_by_stat(row, "games_complete")
-                                .text.strip()
-                                .replace(",", "")
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "games_complete")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "games_subs": int(
-                            (
-                                get_cell_by_stat(row, "games_subs")
-                                .text.strip()
-                                .replace(",", "")
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "games_subs")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "minutes_per_sub": float(
-                            (
-                                get_cell_by_stat(row, "minutes_per_sub").text.strip()
-                                if get_cell_by_stat(row, "minutes_per_sub")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "unused_subs": int(
-                            (
-                                get_cell_by_stat(row, "unused_subs")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "unused_subs")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "points_per_game": float(
-                            (
-                                get_cell_by_stat(row, "points_per_game").text.strip()
-                                if get_cell_by_stat(row, "points_per_game")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "on_goals_for": int(
-                            (
-                                get_cell_by_stat(row, "on_goals_for")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "on_goals_for")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "on_goals_against": int(
-                            (
-                                get_cell_by_stat(row, "on_goals_against")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "on_goals_against")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "plus_minus": float(
-                            (
-                                get_cell_by_stat(row, "plus_minus").text.strip()
-                                if get_cell_by_stat(row, "plus_minus")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "plus_minus_per90": float(
-                            (
-                                get_cell_by_stat(row, "plus_minus_per90").text.strip()
-                                if get_cell_by_stat(row, "plus_minus_per90")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "plus_minus_wowy": float(
-                            (
-                                get_cell_by_stat(row, "plus_minus_wowy").text.strip()
-                                if get_cell_by_stat(row, "plus_minus_wowy")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "on_xg_for": float(
-                            (
-                                get_cell_by_stat(row, "on_xg_for").text.strip()
-                                if get_cell_by_stat(row, "on_xg_for")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "on_xg_against": float(
-                            (
-                                get_cell_by_stat(row, "on_xg_against").text.strip()
-                                if get_cell_by_stat(row, "on_xg_against")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "xg_plus_minus": float(
-                            (
-                                get_cell_by_stat(row, "xg_plus_minus").text.strip()
-                                if get_cell_by_stat(row, "xg_plus_minus")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "xg_plus_minus_per90": float(
-                            (
-                                get_cell_by_stat(
-                                    row, "xg_plus_minus_per90"
-                                ).text.strip()
-                                if get_cell_by_stat(row, "xg_plus_minus_per90")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                        "xg_plus_minus_wowy": float(
-                            (
-                                get_cell_by_stat(row, "xg_plus_minus_wowy").text.strip()
-                                if get_cell_by_stat(row, "xg_plus_minus_wowy")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                    }
-                )
-
-            elif table_type == "misc":
-                data[season].update(
-                    {
-                        "cards_yellow_red": int(
-                            (
-                                get_cell_by_stat(row, "cards_yellow_red")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "cards_yellow_red")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "fouls": int(
-                            (
-                                get_cell_by_stat(row, "fouls")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "fouls")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "fouled": int(
-                            (
-                                get_cell_by_stat(row, "fouled")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "fouled")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "offsides": int(
-                            (
-                                get_cell_by_stat(row, "offsides")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "offsides")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "crosses": int(
-                            (
-                                get_cell_by_stat(row, "crosses")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "crosses")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "pens_won": int(
-                            (
-                                get_cell_by_stat(row, "pens_won")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "pens_won")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "pens_conceded": int(
-                            (
-                                get_cell_by_stat(row, "pens_conceded")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "pens_conceded")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "own_goals": int(
-                            (
-                                get_cell_by_stat(row, "own_goals")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "own_goals")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "ball_recoveries": int(
-                            (
-                                get_cell_by_stat(row, "ball_recoveries")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "ball_recoveries")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "aerials_won": int(
-                            (
-                                get_cell_by_stat(row, "aerials_won")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "aerials_won")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "aerials_lost": int(
-                            (
-                                get_cell_by_stat(row, "aerials_lost")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "aerials_lost")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "aerials_won_pct": float(
-                            (
-                                get_cell_by_stat(row, "aerials_won_pct").text.strip()
-                                if get_cell_by_stat(row, "aerials_won_pct")
-                                else 0.0
-                            )
-                            or 0.0
-                        ),
-                    }
-                )
-
-            elif table_type == "player":
-                data[season].update(
-                    {
-                        "dom_lg_games": int(
-                            (
-                                get_cell_by_stat(row, "dom_lg_games")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "dom_lg_games")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "dom_lg_minutes": int(
-                            (
-                                get_cell_by_stat(row, "dom_lg_minutes")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "dom_lg_minutes")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "dom_lg_goals": int(
-                            (
-                                get_cell_by_stat(row, "dom_lg_goals")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "dom_lg_goals")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "dom_lg_assists": int(
-                            (
-                                get_cell_by_stat(row, "dom_lg_assists")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "dom_lg_assists")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "dom_cup_games": int(
-                            (
-                                get_cell_by_stat(row, "dom_cup_games")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "dom_cup_games")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "dom_cup_minutes": int(
-                            (
-                                get_cell_by_stat(row, "dom_cup_minutes")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "dom_cup_minutes")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "dom_cup_goals": int(
-                            (
-                                get_cell_by_stat(row, "dom_cup_goals")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "dom_cup_goals")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "dom_cup_assists": int(
-                            (
-                                get_cell_by_stat(row, "dom_cup_assists")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "dom_cup_assists")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "intl_cup_games": int(
-                            (
-                                get_cell_by_stat(row, "intl_cup_games")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "intl_cup_games")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "intl_cup_minutes": int(
-                            (
-                                get_cell_by_stat(row, "intl_cup_minutes")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "intl_cup_minutes")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "intl_cup_goals": int(
-                            (
-                                get_cell_by_stat(row, "intl_cup_goals")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "intl_cup_goals")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "intl_cup_assists": int(
-                            (
-                                get_cell_by_stat(row, "intl_cup_assists")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "intl_cup_assists")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "all_games": int(
-                            (
-                                get_cell_by_stat(row, "all_games")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "all_games")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "all_minutes": int(
-                            (
-                                get_cell_by_stat(row, "all_minutes")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "all_minutes")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "all_goals": int(
-                            (
-                                get_cell_by_stat(row, "all_goals")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "all_goals")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "all_assists": int(
-                            (
-                                get_cell_by_stat(row, "all_assists")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "all_assists")
-                                else 0
-                            )
-                            or 0
-                        ),
-                    }
-                )
-
-            elif table_type == "wages":
-                data[season].update(
-                    {
-                        "weekly_wages": (
-                            get_cell_by_stat(row, "weekly_wages").text.strip()
-                            if get_cell_by_stat(row, "weekly_wages")
-                            else ""
-                        ),
-                        "annual_wages": (
-                            get_cell_by_stat(row, "annual_wages").text.strip()
-                            if get_cell_by_stat(row, "annual_wages")
-                            else ""
-                        ),
-                    }
-                )
-
-            elif table_type == "keeper":
-                data[season].update(
-                    {
-                        "gk_pens_save_pct": float(
-                            get_cell_by_stat(row, "gk_pens_save_pct").text.strip()
-                            if get_cell_by_stat(row, "gk_pens_save_pct")
-                            else 0.0
-                        ),
-                        "gk_games": int(
-                            get_cell_by_stat(row, "gk_games")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_games")
-                            else 0
-                        ),
-                        "gk_games_starts": int(
-                            get_cell_by_stat(row, "gk_games_starts")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_games_starts")
-                            else 0
-                        ),
-                        "gk_minutes": int(
-                            get_cell_by_stat(row, "gk_minutes")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_minutes")
-                            else 0
-                        ),
-                        "minutes_90s": float(
-                            get_cell_by_stat(row, "minutes_90s").text.strip()
-                            if get_cell_by_stat(row, "minutes_90s")
-                            else 0.0
-                        ),
-                        "gk_goals_against": int(
-                            get_cell_by_stat(row, "gk_goals_against")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_goals_against")
-                            else 0
-                        ),
-                        "gk_goals_against_per90": float(
-                            get_cell_by_stat(row, "gk_goals_against_per90").text.strip()
-                            if get_cell_by_stat(row, "gk_goals_against_per90")
-                            else 0.0
-                        ),
-                        "gk_shots_on_target_against": int(
-                            get_cell_by_stat(row, "gk_shots_on_target_against")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_shots_on_target_against")
-                            else 0
-                        ),
-                        "gk_saves": int(
-                            get_cell_by_stat(row, "gk_saves")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_saves")
-                            else 0
-                        ),
-                        "gk_save_pct": float(
-                            get_cell_by_stat(row, "gk_save_pct").text.strip()
-                            if get_cell_by_stat(row, "gk_save_pct")
-                            else 0.0
-                        ),
-                        "gk_wins": int(
-                            get_cell_by_stat(row, "gk_wins")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_wins")
-                            else 0
-                        ),
-                        "gk_ties": int(
-                            get_cell_by_stat(row, "gk_ties")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_ties")
-                            else 0
-                        ),
-                        "gk_losses": int(
-                            get_cell_by_stat(row, "gk_losses")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_losses")
-                            else 0
-                        ),
-                        "gk_clean_sheets": int(
-                            get_cell_by_stat(row, "gk_clean_sheets")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_clean_sheets")
-                            else 0
-                        ),
-                        "gk_clean_sheets_pct": float(
-                            get_cell_by_stat(row, "gk_clean_sheets_pct").text.strip()
-                            if get_cell_by_stat(row, "gk_clean_sheets_pct")
-                            else 0.0
-                        ),
-                        "gk_pens_att": int(
-                            get_cell_by_stat(row, "gk_pens_att")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_pens_att")
-                            else 0
-                        ),
-                        "gk_pens_allowed": int(
-                            get_cell_by_stat(row, "gk_pens_allowed")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_pens_allowed")
-                            else 0
-                        ),
-                        "gk_pens_saved": int(
-                            get_cell_by_stat(row, "gk_pens_saved")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_pens_saved")
-                            else 0
-                        ),
-                        "gk_pens_missed": int(
-                            get_cell_by_stat(row, "gk_pens_missed")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_pens_missed")
-                            else 0
-                        ),
-                    }
-                )
-
-            elif table_type == "keeper_adv":
-                data[season].update(
-                    {
-                        "minutes_90s": float(
-                            get_cell_by_stat(row, "minutes_90s").text.strip()
-                            if get_cell_by_stat(row, "minutes_90s")
-                            else 0.0
-                        ),
-                        "gk_goals_against": int(
-                            get_cell_by_stat(row, "gk_goals_against")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_goals_against")
-                            else 0
-                        ),
-                        "gk_pens_allowed": int(
-                            get_cell_by_stat(row, "gk_pens_allowed")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_pens_allowed")
-                            else 0
-                        ),
-                        "gk_free_kick_goals_against": int(
-                            get_cell_by_stat(row, "gk_free_kick_goals_against")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_free_kick_goals_against")
-                            else 0
-                        ),
-                        "gk_corner_kick_goals_against": int(
-                            get_cell_by_stat(row, "gk_corner_kick_goals_against")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_corner_kick_goals_against")
-                            else 0
-                        ),
-                        "gk_own_goals_against": int(
-                            get_cell_by_stat(row, "gk_own_goals_against")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_own_goals_against")
-                            else 0
-                        ),
-                        "gk_psxg": float(
-                            get_cell_by_stat(row, "gk_psxg").text.strip()
-                            if get_cell_by_stat(row, "gk_psxg")
-                            else 0.0
-                        ),
-                        "gk_psnpxg_per_shot_on_target_against": float(
-                            get_cell_by_stat(
-                                row, "gk_psnpxg_per_shot_on_target_against"
-                            ).text.strip()
-                            if get_cell_by_stat(
-                                row, "gk_psnpxg_per_shot_on_target_against"
-                            )
-                            else 0.0
-                        ),
-                        "gk_psxg_net": float(
-                            get_cell_by_stat(row, "gk_psxg_net").text.strip()
-                            if get_cell_by_stat(row, "gk_psxg_net")
-                            else 0.0
-                        ),
-                        "gk_psxg_net_per90": float(
-                            get_cell_by_stat(row, "gk_psxg_net_per90").text.strip()
-                            if get_cell_by_stat(row, "gk_psxg_net_per90")
-                            else 0.0
-                        ),
-                        "gk_passes_completed_launched": int(
-                            get_cell_by_stat(row, "gk_passes_completed_launched")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_passes_completed_launched")
-                            else 0
-                        ),
-                        "gk_passes_launched": int(
-                            get_cell_by_stat(row, "gk_passes_launched")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_passes_launched")
-                            else 0
-                        ),
-                        "gk_passes_pct_launched": float(
-                            get_cell_by_stat(row, "gk_passes_pct_launched").text.strip()
-                            if get_cell_by_stat(row, "gk_passes_pct_launched")
-                            else 0.0
-                        ),
-                        "gk_passes": int(
-                            get_cell_by_stat(row, "gk_passes")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_passes")
-                            else 0
-                        ),
-                        "gk_passes_throws": int(
-                            get_cell_by_stat(row, "gk_passes_throws")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_passes_throws")
-                            else 0
-                        ),
-                        "gk_pct_passes_launched": float(
-                            get_cell_by_stat(row, "gk_pct_passes_launched").text.strip()
-                            if get_cell_by_stat(row, "gk_pct_passes_launched")
-                            else 0.0
-                        ),
-                        "gk_passes_length_avg": float(
-                            get_cell_by_stat(row, "gk_passes_length_avg").text.strip()
-                            if get_cell_by_stat(row, "gk_passes_length_avg")
-                            else 0.0
-                        ),
-                        "gk_goal_kicks": int(
-                            get_cell_by_stat(row, "gk_goal_kicks")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_goal_kicks")
-                            else 0
-                        ),
-                        "gk_pct_goal_kicks_launched": float(
-                            get_cell_by_stat(
-                                row, "gk_pct_goal_kicks_launched"
-                            ).text.strip()
-                            if get_cell_by_stat(row, "gk_pct_goal_kicks_launched")
-                            else 0.0
-                        ),
-                        "gk_goal_kick_length_avg": float(
-                            get_cell_by_stat(
-                                row, "gk_goal_kick_length_avg"
-                            ).text.strip()
-                            if get_cell_by_stat(row, "gk_goal_kick_length_avg")
-                            else 0.0
-                        ),
-                        "gk_crosses": int(
-                            get_cell_by_stat(row, "gk_crosses")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_crosses")
-                            else 0
-                        ),
-                        "gk_crosses_stopped": int(
-                            get_cell_by_stat(row, "gk_crosses_stopped")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_crosses_stopped")
-                            else 0
-                        ),
-                        "gk_crosses_stopped_pct": float(
-                            get_cell_by_stat(row, "gk_crosses_stopped_pct").text.strip()
-                            if get_cell_by_stat(row, "gk_crosses_stopped_pct")
-                            else 0.0
-                        ),
-                        "gk_def_actions_outside_pen_area": int(
-                            get_cell_by_stat(row, "gk_def_actions_outside_pen_area")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "gk_def_actions_outside_pen_area")
-                            else 0
-                        ),
-                        "gk_def_actions_outside_pen_area_per90": float(
-                            get_cell_by_stat(
-                                row, "gk_def_actions_outside_pen_area_per90"
-                            ).text.strip()
-                            if get_cell_by_stat(
-                                row, "gk_def_actions_outside_pen_area_per90"
-                            )
-                            else 0.0
-                        ),
-                        "gk_avg_distance_def_actions": float(
-                            get_cell_by_stat(
-                                row, "gk_avg_distance_def_actions"
-                            ).text.strip()
-                            if get_cell_by_stat(row, "gk_avg_distance_def_actions")
-                            else 0.0
-                        ),
-                    }
-                )
-            elif table_type == "keeper_summary":
-                data[season].update(
-                    {
-                        # Domestic league
-                        "dom_lg_games": int(
-                            get_cell_by_stat(row, "dom_lg_games")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "dom_lg_games")
-                            else 0
-                        ),
-                        "dom_lg_minutes": int(
-                            get_cell_by_stat(row, "dom_lg_minutes")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "dom_lg_minutes")
-                            else 0
-                        ),
-                        "dom_lg_gk_goals_against": int(
-                            get_cell_by_stat(row, "dom_lg_gk_goals_against")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "dom_lg_gk_goals_against")
-                            else 0
-                        ),
-                        "dom_lg_gk_clean_sheets": int(
-                            get_cell_by_stat(row, "dom_lg_gk_clean_sheets")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "dom_lg_gk_clean_sheets")
-                            else 0
-                        ),
-                        # Domestic cup
-                        "dom_cup_games": int(
-                            (
-                                get_cell_by_stat(row, "dom_cup_games")
-                                .text.strip()
-                                .replace(",", "")
-                                if get_cell_by_stat(row, "dom_cup_games")
-                                and get_cell_by_stat(row, "dom_cup_games")
-                                .text.strip()
-                                .replace(",", "")
-                                else 0
-                            )
-                            or 0
-                        ),
-                        "dom_cup_minutes": int(
-                            get_cell_by_stat(row, "dom_cup_minutes")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "dom_cup_minutes")
-                            else 0
-                        ),
-                        "dom_cup_gk_goals_against": int(
-                            get_cell_by_stat(row, "dom_cup_gk_goals_against")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "dom_cup_gk_goals_against")
-                            else 0
-                        ),
-                        "dom_cup_gk_clean_sheets": int(
-                            get_cell_by_stat(row, "dom_cup_gk_clean_sheets")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "dom_cup_gk_clean_sheets")
-                            else 0
-                        ),
-                        # International cup
-                        "intl_cup_games": int(
-                            get_cell_by_stat(row, "intl_cup_games")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "intl_cup_games")
-                            else 0
-                        ),
-                        "intl_cup_minutes": int(
-                            get_cell_by_stat(row, "intl_cup_minutes")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "intl_cup_minutes")
-                            else 0
-                        ),
-                        "intl_cup_gk_goals_against": int(
-                            get_cell_by_stat(row, "intl_cup_gk_goals_against")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "intl_cup_gk_goals_against")
-                            else 0
-                        ),
-                        "intl_cup_gk_clean_sheets": int(
-                            get_cell_by_stat(row, "intl_cup_gk_clean_sheets")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "intl_cup_gk_clean_sheets")
-                            else 0
-                        ),
-                        "all_games": int(
-                            get_cell_by_stat(row, "all_games")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "all_games")
-                            else 0
-                        ),
-                        "all_minutes": int(
-                            get_cell_by_stat(row, "all_minutes")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "all_minutes")
-                            else 0
-                        ),
-                        "all_gk_goals_against": int(
-                            get_cell_by_stat(row, "all_gk_goals_against")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "all_gk_goals_against")
-                            else 0
-                        ),
-                        "all_gk_clean_sheets": int(
-                            get_cell_by_stat(row, "all_gk_clean_sheets")
-                            .text.strip()
-                            .replace(",", "")
-                            if get_cell_by_stat(row, "all_gk_clean_sheets")
-                            else 0
-                        ),
-                    }
-                )
+        for cell in str_cells:
+            if get_cell_by_stat(row, cell):
+                data[season][cell] = get_text(get_cell_by_stat(row, cell))
 
 
 if __name__ == "__main__":
