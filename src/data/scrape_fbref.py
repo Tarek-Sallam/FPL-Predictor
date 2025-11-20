@@ -860,7 +860,7 @@ def scrape_player(url, output_csv):
     )
     time.sleep(3)
 
-    rows = driver.find_elements(By.CSS_SELECTOR, "table.stats_table tr")
+    rows = driver.find_elements(By.CSS_SELECTOR, "table.stats_table tbody tr")
     data = {}
 
     int_cells = [
