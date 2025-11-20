@@ -9,7 +9,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException
 import unicodedata
 from bs4 import BeautifulSoup
-
+import traceback
 
 def get_cell_by_stat(row, stat_name):
     try:
@@ -896,7 +896,6 @@ def scrape_player_info(url, output_csv):
     df = pd.DataFrame([player])
     df.to_csv(output_csv, index=False)
 
-
 def scrape_all_players(
     start_year=2017,
     end_year=2024,
@@ -905,40 +904,54 @@ def scrape_all_players(
     link_data_folder="./data/raw/single_matches",
     output_folder="./data/raw/players",
 ):
-    if not os.path.isdir(os.path.join(output_folder, f"player_stats")):
-        os.mkdir(os.path.join(output_folder, f"player_stats"))
-    if not os.path.isdir(os.path.join(output_folder, f"player_info")):
-        os.mkdir(os.path.join(output_folder, f"player_info"))
+    os.makedirs(os.path.join(output_folder, "player_stats"), exist_ok=True)
+    os.makedirs(os.path.join(output_folder, "player_info"), exist_ok=True)
 
     for year in range(start_year, end_year + 1):
         for i in range(start_week if year == start_year else 1, 39):
             for j in range(
                 start_match if i == start_week and year == start_year else 1, 11
             ):
-                df = pd.read_csv(
-                    os.path.join(
-                        link_data_folder,
-                        f"{year}_{year+1}_matches",
-                        f"week_{i}",
-                        f"match_{j}.csv",
-                    )
+                match_file = os.path.join(
+                    link_data_folder,
+                    f"{year}_{year+1}_matches",
+                    f"week_{i}",
+                    f"match_{j}.csv",
                 )
+
+                if not os.path.isfile(match_file):
+                    print(f"Missing match file: {match_file}, skipping")
+                    continue
+
+                df = pd.read_csv(match_file)
                 hrefs = df["player_href"].to_list()
+
                 for href in hrefs:
                     hash_name = "_".join(href.split("/")[-2:])
-                    if not os.path.isfile(
-                        os.path.join(output_folder, f"player_info", hash_name)
-                    ):
-                        scrape_player_info(
-                            href, os.path.join(output_folder, f"player_info", hash_name)
-                        )
-                    if not os.path.isfile(
-                        os.path.join(output_folder, f"player_stats", hash_name)
-                    ):
-                        scrape_player_stats(
-                            href,
-                            os.path.join(output_folder, f"player_stats", hash_name),
-                        )
+
+                    # Scrape player info with infinite retry
+                    info_file = os.path.join(output_folder, "player_info", hash_name)
+                    if not os.path.isfile(info_file):
+                        while True:
+                            try:
+                                scrape_player_info(href, info_file)
+                                break  # success, exit loop
+                            except Exception as e:
+                                print(f"[INFO] Failed to scrape info for {href}: {e}")
+                                traceback.print_exc()
+                                time.sleep(5)  # wait a bit before retrying
+
+                    # Scrape player stats with infinite retry
+                    stats_file = os.path.join(output_folder, "player_stats", hash_name)
+                    if not os.path.isfile(stats_file):
+                        while True:
+                            try:
+                                scrape_player_stats(href, stats_file)
+                                break  # success, exit loop
+                            except Exception as e:
+                                print(f"[STATS] Failed to scrape stats for {href}: {e}")
+                                traceback.print_exc()
+                                time.sleep(5)  # wait a bit before retrying
 
 
 if __name__ == "__main__":
