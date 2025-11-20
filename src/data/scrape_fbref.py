@@ -857,7 +857,9 @@ def scrape_player(url, output_csv):
                     {
                         "age": int(
                             (
-                                get_cell_by_stat(row, "age").text.strip()
+                                get_cell_by_stat(row, "age")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "age")
                                 else 0
                             )
@@ -907,7 +909,9 @@ def scrape_player(url, output_csv):
                         ),
                         "games": int(
                             (
-                                get_cell_by_stat(row, "games").text.strip()
+                                get_cell_by_stat(row, "games")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "games")
                                 else 0
                             )
@@ -915,7 +919,9 @@ def scrape_player(url, output_csv):
                         ),
                         "games_starts": int(
                             (
-                                get_cell_by_stat(row, "games_starts").text.strip()
+                                get_cell_by_stat(row, "games_starts")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "games_starts")
                                 else 0
                             )
@@ -923,7 +929,9 @@ def scrape_player(url, output_csv):
                         ),
                         "minutes": int(
                             (
-                                get_cell_by_stat(row, "minutes").text.strip()
+                                get_cell_by_stat(row, "minutes")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "minutes")
                                 else 0
                             )
@@ -931,23 +939,19 @@ def scrape_player(url, output_csv):
                         ),
                         "minutes_90s": float(
                             (
-                                get_cell_by_stat(row, "minutes_90s").text.strip()
+                                get_cell_by_stat(row, "minutes_90s")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "minutes_90s")
                                 else 0.0
                             )
                             or 0.0
                         ),
-                        "matches": int(
-                            (
-                                get_cell_by_stat(row, "matches").text.strip()
-                                if get_cell_by_stat(row, "matches")
-                                else 0
-                            )
-                            or 0
-                        ),
                         "assists": int(
                             (
-                                get_cell_by_stat(row, "assists").text.strip()
+                                get_cell_by_stat(row, "assists")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "assists")
                                 else 0
                             )
@@ -955,7 +959,9 @@ def scrape_player(url, output_csv):
                         ),
                         "goals_assists": int(
                             (
-                                get_cell_by_stat(row, "goals_assists").text.strip()
+                                get_cell_by_stat(row, "goals_assists")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "goals_assists")
                                 else 0
                             )
@@ -963,7 +969,9 @@ def scrape_player(url, output_csv):
                         ),
                         "goals_pens": int(
                             (
-                                get_cell_by_stat(row, "goals_pens").text.strip()
+                                get_cell_by_stat(row, "goals_pens")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "goals_pens")
                                 else 0
                             )
@@ -971,7 +979,9 @@ def scrape_player(url, output_csv):
                         ),
                         "pens_made": int(
                             (
-                                get_cell_by_stat(row, "pens_made").text.strip()
+                                get_cell_by_stat(row, "pens_made")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "pens_made")
                                 else 0
                             )
@@ -979,7 +989,9 @@ def scrape_player(url, output_csv):
                         ),
                         "pens_att": int(
                             (
-                                get_cell_by_stat(row, "pens_att").text.strip()
+                                get_cell_by_stat(row, "pens_att")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "pens_att")
                                 else 0
                             )
@@ -987,7 +999,9 @@ def scrape_player(url, output_csv):
                         ),
                         "cards_yellow": int(
                             (
-                                get_cell_by_stat(row, "cards_yellow").text.strip()
+                                get_cell_by_stat(row, "cards_yellow")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "cards_yellow")
                                 else 0
                             )
@@ -995,7 +1009,9 @@ def scrape_player(url, output_csv):
                         ),
                         "cards_red": int(
                             (
-                                get_cell_by_stat(row, "cards_red").text.strip()
+                                get_cell_by_stat(row, "cards_red")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "cards_red")
                                 else 0
                             )
@@ -1027,7 +1043,9 @@ def scrape_player(url, output_csv):
                         ),
                         "npxg_assist": float(
                             (
-                                get_cell_by_stat(row, "npxg_assist").text.strip()
+                                get_cell_by_stat(row, "npxg_assist")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "npxg_assist")
                                 else 0.0
                             )
@@ -1035,9 +1053,9 @@ def scrape_player(url, output_csv):
                         ),
                         "progressive_carries": int(
                             (
-                                get_cell_by_stat(
-                                    row, "progressive_carries"
-                                ).text.strip()
+                                get_cell_by_stat(row, "progressive_carries")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "progressive_carries")
                                 else 0
                             )
@@ -1045,7 +1063,9 @@ def scrape_player(url, output_csv):
                         ),
                         "progressive_passes": int(
                             (
-                                get_cell_by_stat(row, "progressive_passes").text.strip()
+                                get_cell_by_stat(row, "progressive_passes")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "progressive_passes")
                                 else 0
                             )
@@ -1053,9 +1073,9 @@ def scrape_player(url, output_csv):
                         ),
                         "progressive_passes_received": int(
                             (
-                                get_cell_by_stat(
-                                    row, "progressive_passes_received"
-                                ).text.strip()
+                                get_cell_by_stat(row, "progressive_passes_received")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "progressive_passes_received")
                                 else 0
                             )
@@ -1163,7 +1183,9 @@ def scrape_player(url, output_csv):
                         ),
                         "goals": int(
                             (
-                                get_cell_by_stat(row, "goals").text.strip()
+                                get_cell_by_stat(row, "goals")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "goals")
                                 else 0
                             )
@@ -1171,7 +1193,9 @@ def scrape_player(url, output_csv):
                         ),
                         "shots": int(
                             (
-                                get_cell_by_stat(row, "shots").text.strip()
+                                get_cell_by_stat(row, "shots")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "shots")
                                 else 0
                             )
@@ -1179,7 +1203,9 @@ def scrape_player(url, output_csv):
                         ),
                         "shots_on_target": int(
                             (
-                                get_cell_by_stat(row, "shots_on_target").text.strip()
+                                get_cell_by_stat(row, "shots_on_target")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "shots_on_target")
                                 else 0
                             )
@@ -1243,7 +1269,9 @@ def scrape_player(url, output_csv):
                         ),
                         "shots_free_kicks": int(
                             (
-                                get_cell_by_stat(row, "shots_free_kicks").text.strip()
+                                get_cell_by_stat(row, "shots_free_kicks")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "shots_free_kicks")
                                 else 0
                             )
@@ -1280,7 +1308,9 @@ def scrape_player(url, output_csv):
                     {
                         "passes_completed": int(
                             (
-                                get_cell_by_stat(row, "passes_completed").text.strip()
+                                get_cell_by_stat(row, "passes_completed")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "passes_completed")
                                 else 0
                             )
@@ -1288,7 +1318,9 @@ def scrape_player(url, output_csv):
                         ),
                         "passes": int(
                             (
-                                get_cell_by_stat(row, "passes").text.strip()
+                                get_cell_by_stat(row, "passes")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "passes")
                                 else 0
                             )
@@ -1324,9 +1356,9 @@ def scrape_player(url, output_csv):
                         ),
                         "passes_completed_short": int(
                             (
-                                get_cell_by_stat(
-                                    row, "passes_completed_short"
-                                ).text.strip()
+                                get_cell_by_stat(row, "passes_completed_short")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "passes_completed_short")
                                 else 0
                             )
@@ -1334,7 +1366,9 @@ def scrape_player(url, output_csv):
                         ),
                         "passes_short": int(
                             (
-                                get_cell_by_stat(row, "passes_short").text.strip()
+                                get_cell_by_stat(row, "passes_short")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "passes_short")
                                 else 0
                             )
@@ -1350,9 +1384,9 @@ def scrape_player(url, output_csv):
                         ),
                         "passes_completed_medium": int(
                             (
-                                get_cell_by_stat(
-                                    row, "passes_completed_medium"
-                                ).text.strip()
+                                get_cell_by_stat(row, "passes_completed_medium")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "passes_completed_medium")
                                 else 0
                             )
@@ -1360,7 +1394,9 @@ def scrape_player(url, output_csv):
                         ),
                         "passes_medium": int(
                             (
-                                get_cell_by_stat(row, "passes_medium").text.strip()
+                                get_cell_by_stat(row, "passes_medium")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "passes_medium")
                                 else 0
                             )
@@ -1376,9 +1412,9 @@ def scrape_player(url, output_csv):
                         ),
                         "passes_completed_long": int(
                             (
-                                get_cell_by_stat(
-                                    row, "passes_completed_long"
-                                ).text.strip()
+                                get_cell_by_stat(row, "passes_completed_long")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "passes_completed_long")
                                 else 0
                             )
@@ -1386,7 +1422,9 @@ def scrape_player(url, output_csv):
                         ),
                         "passes_long": int(
                             (
-                                get_cell_by_stat(row, "passes_long").text.strip()
+                                get_cell_by_stat(row, "passes_long")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "passes_long")
                                 else 0
                             )
@@ -1418,7 +1456,9 @@ def scrape_player(url, output_csv):
                         ),
                         "assisted_shots": int(
                             (
-                                get_cell_by_stat(row, "assisted_shots").text.strip()
+                                get_cell_by_stat(row, "assisted_shots")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "assisted_shots")
                                 else 0
                             )
@@ -1426,9 +1466,9 @@ def scrape_player(url, output_csv):
                         ),
                         "passes_into_final_third": int(
                             (
-                                get_cell_by_stat(
-                                    row, "passes_into_final_third"
-                                ).text.strip()
+                                get_cell_by_stat(row, "passes_into_final_third")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "passes_into_final_third")
                                 else 0
                             )
@@ -1436,9 +1476,9 @@ def scrape_player(url, output_csv):
                         ),
                         "passes_into_penalty_area": int(
                             (
-                                get_cell_by_stat(
-                                    row, "passes_into_penalty_area"
-                                ).text.strip()
+                                get_cell_by_stat(row, "passes_into_penalty_area")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "passes_into_penalty_area")
                                 else 0
                             )
@@ -1446,9 +1486,9 @@ def scrape_player(url, output_csv):
                         ),
                         "crosses_into_penalty_area": int(
                             (
-                                get_cell_by_stat(
-                                    row, "crosses_into_penalty_area"
-                                ).text.strip()
+                                get_cell_by_stat(row, "crosses_into_penalty_area")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "crosses_into_penalty_area")
                                 else 0
                             )
@@ -1462,7 +1502,9 @@ def scrape_player(url, output_csv):
                     {
                         "passes_live": int(
                             (
-                                get_cell_by_stat(row, "passes_live").text.strip()
+                                get_cell_by_stat(row, "passes_live")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "passes_live")
                                 else 0
                             )
@@ -1470,7 +1512,9 @@ def scrape_player(url, output_csv):
                         ),
                         "passes_dead": int(
                             (
-                                get_cell_by_stat(row, "passes_dead").text.strip()
+                                get_cell_by_stat(row, "passes_dead")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "passes_dead")
                                 else 0
                             )
@@ -1478,7 +1522,9 @@ def scrape_player(url, output_csv):
                         ),
                         "passes_free_kicks": int(
                             (
-                                get_cell_by_stat(row, "passes_free_kicks").text.strip()
+                                get_cell_by_stat(row, "passes_free_kicks")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "passes_free_kicks")
                                 else 0
                             )
@@ -1486,7 +1532,9 @@ def scrape_player(url, output_csv):
                         ),
                         "through_balls": int(
                             (
-                                get_cell_by_stat(row, "through_balls").text.strip()
+                                get_cell_by_stat(row, "through_balls")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "through_balls")
                                 else 0
                             )
@@ -1494,7 +1542,9 @@ def scrape_player(url, output_csv):
                         ),
                         "passes_switches": int(
                             (
-                                get_cell_by_stat(row, "passes_switches").text.strip()
+                                get_cell_by_stat(row, "passes_switches")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "passes_switches")
                                 else 0
                             )
@@ -1502,7 +1552,9 @@ def scrape_player(url, output_csv):
                         ),
                         "crosses": int(
                             (
-                                get_cell_by_stat(row, "crosses").text.strip()
+                                get_cell_by_stat(row, "crosses")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "crosses")
                                 else 0
                             )
@@ -1510,7 +1562,9 @@ def scrape_player(url, output_csv):
                         ),
                         "throw_ins": int(
                             (
-                                get_cell_by_stat(row, "throw_ins").text.strip()
+                                get_cell_by_stat(row, "throw_ins")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "throw_ins")
                                 else 0
                             )
@@ -1518,7 +1572,9 @@ def scrape_player(url, output_csv):
                         ),
                         "corner_kicks": int(
                             (
-                                get_cell_by_stat(row, "corner_kicks").text.strip()
+                                get_cell_by_stat(row, "corner_kicks")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "corner_kicks")
                                 else 0
                             )
@@ -1526,7 +1582,9 @@ def scrape_player(url, output_csv):
                         ),
                         "corner_kicks_in": int(
                             (
-                                get_cell_by_stat(row, "corner_kicks_in").text.strip()
+                                get_cell_by_stat(row, "corner_kicks_in")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "corner_kicks_in")
                                 else 0
                             )
@@ -1534,7 +1592,9 @@ def scrape_player(url, output_csv):
                         ),
                         "corner_kicks_out": int(
                             (
-                                get_cell_by_stat(row, "corner_kicks_out").text.strip()
+                                get_cell_by_stat(row, "corner_kicks_out")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "corner_kicks_out")
                                 else 0
                             )
@@ -1542,9 +1602,9 @@ def scrape_player(url, output_csv):
                         ),
                         "corner_kicks_straight": int(
                             (
-                                get_cell_by_stat(
-                                    row, "corner_kicks_straight"
-                                ).text.strip()
+                                get_cell_by_stat(row, "corner_kicks_straight")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "corner_kicks_straight")
                                 else 0
                             )
@@ -1552,7 +1612,9 @@ def scrape_player(url, output_csv):
                         ),
                         "passes_offsides": int(
                             (
-                                get_cell_by_stat(row, "passes_offsides").text.strip()
+                                get_cell_by_stat(row, "passes_offsides")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "passes_offsides")
                                 else 0
                             )
@@ -1560,7 +1622,9 @@ def scrape_player(url, output_csv):
                         ),
                         "passes_blocked": int(
                             (
-                                get_cell_by_stat(row, "passes_blocked").text.strip()
+                                get_cell_by_stat(row, "passes_blocked")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "passes_blocked")
                                 else 0
                             )
@@ -1574,7 +1638,9 @@ def scrape_player(url, output_csv):
                     {
                         "sca": int(
                             (
-                                get_cell_by_stat(row, "sca").text.strip()
+                                get_cell_by_stat(row, "sca")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "sca")
                                 else 0
                             )
@@ -1590,7 +1656,9 @@ def scrape_player(url, output_csv):
                         ),
                         "sca_passes_live": int(
                             (
-                                get_cell_by_stat(row, "sca_passes_live").text.strip()
+                                get_cell_by_stat(row, "sca_passes_live")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "sca_passes_live")
                                 else 0
                             )
@@ -1598,7 +1666,9 @@ def scrape_player(url, output_csv):
                         ),
                         "sca_passes_dead": int(
                             (
-                                get_cell_by_stat(row, "sca_passes_dead").text.strip()
+                                get_cell_by_stat(row, "sca_passes_dead")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "sca_passes_dead")
                                 else 0
                             )
@@ -1606,7 +1676,9 @@ def scrape_player(url, output_csv):
                         ),
                         "sca_take_ons": int(
                             (
-                                get_cell_by_stat(row, "sca_take_ons").text.strip()
+                                get_cell_by_stat(row, "sca_take_ons")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "sca_take_ons")
                                 else 0
                             )
@@ -1614,7 +1686,9 @@ def scrape_player(url, output_csv):
                         ),
                         "sca_shots": int(
                             (
-                                get_cell_by_stat(row, "sca_shots").text.strip()
+                                get_cell_by_stat(row, "sca_shots")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "sca_shots")
                                 else 0
                             )
@@ -1622,7 +1696,9 @@ def scrape_player(url, output_csv):
                         ),
                         "sca_fouled": int(
                             (
-                                get_cell_by_stat(row, "sca_fouled").text.strip()
+                                get_cell_by_stat(row, "sca_fouled")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "sca_fouled")
                                 else 0
                             )
@@ -1630,7 +1706,9 @@ def scrape_player(url, output_csv):
                         ),
                         "sca_defense": int(
                             (
-                                get_cell_by_stat(row, "sca_defense").text.strip()
+                                get_cell_by_stat(row, "sca_defense")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "sca_defense")
                                 else 0
                             )
@@ -1638,7 +1716,9 @@ def scrape_player(url, output_csv):
                         ),
                         "gca": int(
                             (
-                                get_cell_by_stat(row, "gca").text.strip()
+                                get_cell_by_stat(row, "gca")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "gca")
                                 else 0
                             )
@@ -1654,7 +1734,9 @@ def scrape_player(url, output_csv):
                         ),
                         "gca_passes_live": int(
                             (
-                                get_cell_by_stat(row, "gca_passes_live").text.strip()
+                                get_cell_by_stat(row, "gca_passes_live")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "gca_passes_live")
                                 else 0
                             )
@@ -1662,7 +1744,9 @@ def scrape_player(url, output_csv):
                         ),
                         "gca_passes_dead": int(
                             (
-                                get_cell_by_stat(row, "gca_passes_dead").text.strip()
+                                get_cell_by_stat(row, "gca_passes_dead")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "gca_passes_dead")
                                 else 0
                             )
@@ -1670,7 +1754,9 @@ def scrape_player(url, output_csv):
                         ),
                         "gca_take_ons": int(
                             (
-                                get_cell_by_stat(row, "gca_take_ons").text.strip()
+                                get_cell_by_stat(row, "gca_take_ons")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "gca_take_ons")
                                 else 0
                             )
@@ -1678,7 +1764,9 @@ def scrape_player(url, output_csv):
                         ),
                         "gca_shots": int(
                             (
-                                get_cell_by_stat(row, "gca_shots").text.strip()
+                                get_cell_by_stat(row, "gca_shots")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "gca_shots")
                                 else 0
                             )
@@ -1686,7 +1774,9 @@ def scrape_player(url, output_csv):
                         ),
                         "gca_fouled": int(
                             (
-                                get_cell_by_stat(row, "gca_fouled").text.strip()
+                                get_cell_by_stat(row, "gca_fouled")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "gca_fouled")
                                 else 0
                             )
@@ -1694,7 +1784,9 @@ def scrape_player(url, output_csv):
                         ),
                         "gca_defense": int(
                             (
-                                get_cell_by_stat(row, "gca_defense").text.strip()
+                                get_cell_by_stat(row, "gca_defense")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "gca_defense")
                                 else 0
                             )
@@ -1708,7 +1800,9 @@ def scrape_player(url, output_csv):
                     {
                         "tackles": int(
                             (
-                                get_cell_by_stat(row, "tackles").text.strip()
+                                get_cell_by_stat(row, "tackles")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "tackles")
                                 else 0
                             )
@@ -1716,7 +1810,9 @@ def scrape_player(url, output_csv):
                         ),
                         "tackles_won": int(
                             (
-                                get_cell_by_stat(row, "tackles_won").text.strip()
+                                get_cell_by_stat(row, "tackles_won")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "tackles_won")
                                 else 0
                             )
@@ -1724,7 +1820,9 @@ def scrape_player(url, output_csv):
                         ),
                         "tackles_def_3rd": int(
                             (
-                                get_cell_by_stat(row, "tackles_def_3rd").text.strip()
+                                get_cell_by_stat(row, "tackles_def_3rd")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "tackles_def_3rd")
                                 else 0
                             )
@@ -1732,7 +1830,9 @@ def scrape_player(url, output_csv):
                         ),
                         "tackles_mid_3rd": int(
                             (
-                                get_cell_by_stat(row, "tackles_mid_3rd").text.strip()
+                                get_cell_by_stat(row, "tackles_mid_3rd")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "tackles_mid_3rd")
                                 else 0
                             )
@@ -1740,7 +1840,9 @@ def scrape_player(url, output_csv):
                         ),
                         "tackles_att_3rd": int(
                             (
-                                get_cell_by_stat(row, "tackles_att_3rd").text.strip()
+                                get_cell_by_stat(row, "tackles_att_3rd")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "tackles_att_3rd")
                                 else 0
                             )
@@ -1748,7 +1850,9 @@ def scrape_player(url, output_csv):
                         ),
                         "challenge_tackles": int(
                             (
-                                get_cell_by_stat(row, "challenge_tackles").text.strip()
+                                get_cell_by_stat(row, "challenge_tackles")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "challenge_tackles")
                                 else 0
                             )
@@ -1756,7 +1860,9 @@ def scrape_player(url, output_csv):
                         ),
                         "challenges": int(
                             (
-                                get_cell_by_stat(row, "challenges").text.strip()
+                                get_cell_by_stat(row, "challenges")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "challenges")
                                 else 0
                             )
@@ -1774,7 +1880,9 @@ def scrape_player(url, output_csv):
                         ),
                         "challenges_lost": int(
                             (
-                                get_cell_by_stat(row, "challenges_lost").text.strip()
+                                get_cell_by_stat(row, "challenges_lost")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "challenges_lost")
                                 else 0
                             )
@@ -1782,7 +1890,9 @@ def scrape_player(url, output_csv):
                         ),
                         "blocks": int(
                             (
-                                get_cell_by_stat(row, "blocks").text.strip()
+                                get_cell_by_stat(row, "blocks")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "blocks")
                                 else 0
                             )
@@ -1790,7 +1900,9 @@ def scrape_player(url, output_csv):
                         ),
                         "blocked_shots": int(
                             (
-                                get_cell_by_stat(row, "blocked_shots").text.strip()
+                                get_cell_by_stat(row, "blocked_shots")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "blocked_shots")
                                 else 0
                             )
@@ -1798,7 +1910,9 @@ def scrape_player(url, output_csv):
                         ),
                         "blocked_passes": int(
                             (
-                                get_cell_by_stat(row, "blocked_passes").text.strip()
+                                get_cell_by_stat(row, "blocked_passes")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "blocked_passes")
                                 else 0
                             )
@@ -1806,7 +1920,9 @@ def scrape_player(url, output_csv):
                         ),
                         "interceptions": int(
                             (
-                                get_cell_by_stat(row, "interceptions").text.strip()
+                                get_cell_by_stat(row, "interceptions")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "interceptions")
                                 else 0
                             )
@@ -1814,9 +1930,9 @@ def scrape_player(url, output_csv):
                         ),
                         "tackles_interceptions": int(
                             (
-                                get_cell_by_stat(
-                                    row, "tackles_interceptions"
-                                ).text.strip()
+                                get_cell_by_stat(row, "tackles_interceptions")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "tackles_interceptions")
                                 else 0
                             )
@@ -1824,7 +1940,9 @@ def scrape_player(url, output_csv):
                         ),
                         "clearances": int(
                             (
-                                get_cell_by_stat(row, "clearances").text.strip()
+                                get_cell_by_stat(row, "clearances")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "clearances")
                                 else 0
                             )
@@ -1832,7 +1950,9 @@ def scrape_player(url, output_csv):
                         ),
                         "errors": int(
                             (
-                                get_cell_by_stat(row, "errors").text.strip()
+                                get_cell_by_stat(row, "errors")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "errors")
                                 else 0
                             )
@@ -1846,7 +1966,9 @@ def scrape_player(url, output_csv):
                     {
                         "touches": int(
                             (
-                                get_cell_by_stat(row, "touches").text.strip()
+                                get_cell_by_stat(row, "touches")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "touches")
                                 else 0
                             )
@@ -1854,9 +1976,9 @@ def scrape_player(url, output_csv):
                         ),
                         "touches_def_pen_area": int(
                             (
-                                get_cell_by_stat(
-                                    row, "touches_def_pen_area"
-                                ).text.strip()
+                                get_cell_by_stat(row, "touches_def_pen_area")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "touches_def_pen_area")
                                 else 0
                             )
@@ -1864,7 +1986,9 @@ def scrape_player(url, output_csv):
                         ),
                         "touches_def_3rd": int(
                             (
-                                get_cell_by_stat(row, "touches_def_3rd").text.strip()
+                                get_cell_by_stat(row, "touches_def_3rd")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "touches_def_3rd")
                                 else 0
                             )
@@ -1872,7 +1996,9 @@ def scrape_player(url, output_csv):
                         ),
                         "touches_mid_3rd": int(
                             (
-                                get_cell_by_stat(row, "touches_mid_3rd").text.strip()
+                                get_cell_by_stat(row, "touches_mid_3rd")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "touches_mid_3rd")
                                 else 0
                             )
@@ -1880,7 +2006,9 @@ def scrape_player(url, output_csv):
                         ),
                         "touches_att_3rd": int(
                             (
-                                get_cell_by_stat(row, "touches_att_3rd").text.strip()
+                                get_cell_by_stat(row, "touches_att_3rd")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "touches_att_3rd")
                                 else 0
                             )
@@ -1888,9 +2016,9 @@ def scrape_player(url, output_csv):
                         ),
                         "touches_att_pen_area": int(
                             (
-                                get_cell_by_stat(
-                                    row, "touches_att_pen_area"
-                                ).text.strip()
+                                get_cell_by_stat(row, "touches_att_pen_area")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "touches_att_pen_area")
                                 else 0
                             )
@@ -1898,7 +2026,9 @@ def scrape_player(url, output_csv):
                         ),
                         "touches_live_ball": int(
                             (
-                                get_cell_by_stat(row, "touches_live_ball").text.strip()
+                                get_cell_by_stat(row, "touches_live_ball")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "touches_live_ball")
                                 else 0
                             )
@@ -1906,7 +2036,9 @@ def scrape_player(url, output_csv):
                         ),
                         "take_ons": int(
                             (
-                                get_cell_by_stat(row, "take_ons").text.strip()
+                                get_cell_by_stat(row, "take_ons")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "take_ons")
                                 else 0
                             )
@@ -1914,7 +2046,9 @@ def scrape_player(url, output_csv):
                         ),
                         "take_ons_won": int(
                             (
-                                get_cell_by_stat(row, "take_ons_won").text.strip()
+                                get_cell_by_stat(row, "take_ons_won")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "take_ons_won")
                                 else 0
                             )
@@ -1930,7 +2064,9 @@ def scrape_player(url, output_csv):
                         ),
                         "take_ons_tackled": int(
                             (
-                                get_cell_by_stat(row, "take_ons_tackled").text.strip()
+                                get_cell_by_stat(row, "take_ons_tackled")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "take_ons_tackled")
                                 else 0
                             )
@@ -1948,7 +2084,9 @@ def scrape_player(url, output_csv):
                         ),
                         "carries": int(
                             (
-                                get_cell_by_stat(row, "carries").text.strip()
+                                get_cell_by_stat(row, "carries")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "carries")
                                 else 0
                             )
@@ -1974,9 +2112,9 @@ def scrape_player(url, output_csv):
                         ),
                         "carries_into_final_third": int(
                             (
-                                get_cell_by_stat(
-                                    row, "carries_into_final_third"
-                                ).text.strip()
+                                get_cell_by_stat(row, "carries_into_final_third")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "carries_into_final_third")
                                 else 0
                             )
@@ -1984,9 +2122,9 @@ def scrape_player(url, output_csv):
                         ),
                         "carries_into_penalty_area": int(
                             (
-                                get_cell_by_stat(
-                                    row, "carries_into_penalty_area"
-                                ).text.strip()
+                                get_cell_by_stat(row, "carries_into_penalty_area")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "carries_into_penalty_area")
                                 else 0
                             )
@@ -1994,7 +2132,9 @@ def scrape_player(url, output_csv):
                         ),
                         "miscontrols": int(
                             (
-                                get_cell_by_stat(row, "miscontrols").text.strip()
+                                get_cell_by_stat(row, "miscontrols")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "miscontrols")
                                 else 0
                             )
@@ -2002,7 +2142,9 @@ def scrape_player(url, output_csv):
                         ),
                         "dispossessed": int(
                             (
-                                get_cell_by_stat(row, "dispossessed").text.strip()
+                                get_cell_by_stat(row, "dispossessed")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "dispossessed")
                                 else 0
                             )
@@ -2010,7 +2152,9 @@ def scrape_player(url, output_csv):
                         ),
                         "passes_received": int(
                             (
-                                get_cell_by_stat(row, "passes_received").text.strip()
+                                get_cell_by_stat(row, "passes_received")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "passes_received")
                                 else 0
                             )
@@ -2018,9 +2162,9 @@ def scrape_player(url, output_csv):
                         ),
                         "progressive_passes_received": int(
                             (
-                                get_cell_by_stat(
-                                    row, "progressive_passes_received"
-                                ).text.strip()
+                                get_cell_by_stat(row, "progressive_passes_received")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "progressive_passes_received")
                                 else 0
                             )
@@ -2034,7 +2178,10 @@ def scrape_player(url, output_csv):
                     {
                         "games": int(
                             (
-                                get_cell_by_stat(row, "games").text.strip()
+                                get_cell_by_stat(row, "games")
+                                .text.strip()
+                                .replace(",", "")
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "games")
                                 else 0
                             )
@@ -2042,7 +2189,10 @@ def scrape_player(url, output_csv):
                         ),
                         "minutes": int(
                             (
-                                get_cell_by_stat(row, "minutes").text.strip()
+                                get_cell_by_stat(row, "minutes")
+                                .text.strip()
+                                .replace(",", "")
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "minutes")
                                 else 0
                             )
@@ -2050,7 +2200,9 @@ def scrape_player(url, output_csv):
                         ),
                         "minutes_per_game": float(
                             (
-                                get_cell_by_stat(row, "minutes_per_game").text.strip()
+                                get_cell_by_stat(row, "minutes_per_game")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "minutes_per_game")
                                 else 0.0
                             )
@@ -2066,7 +2218,10 @@ def scrape_player(url, output_csv):
                         ),
                         "games_starts": int(
                             (
-                                get_cell_by_stat(row, "games_starts").text.strip()
+                                get_cell_by_stat(row, "games_starts")
+                                .text.strip()
+                                .replace(",", "")
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "games_starts")
                                 else 0
                             )
@@ -2082,7 +2237,10 @@ def scrape_player(url, output_csv):
                         ),
                         "games_complete": int(
                             (
-                                get_cell_by_stat(row, "games_complete").text.strip()
+                                get_cell_by_stat(row, "games_complete")
+                                .text.strip()
+                                .replace(",", "")
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "games_complete")
                                 else 0
                             )
@@ -2090,7 +2248,10 @@ def scrape_player(url, output_csv):
                         ),
                         "games_subs": int(
                             (
-                                get_cell_by_stat(row, "games_subs").text.strip()
+                                get_cell_by_stat(row, "games_subs")
+                                .text.strip()
+                                .replace(",", "")
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "games_subs")
                                 else 0
                             )
@@ -2106,7 +2267,9 @@ def scrape_player(url, output_csv):
                         ),
                         "unused_subs": int(
                             (
-                                get_cell_by_stat(row, "unused_subs").text.strip()
+                                get_cell_by_stat(row, "unused_subs")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "unused_subs")
                                 else 0
                             )
@@ -2122,7 +2285,9 @@ def scrape_player(url, output_csv):
                         ),
                         "on_goals_for": int(
                             (
-                                get_cell_by_stat(row, "on_goals_for").text.strip()
+                                get_cell_by_stat(row, "on_goals_for")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "on_goals_for")
                                 else 0
                             )
@@ -2130,7 +2295,9 @@ def scrape_player(url, output_csv):
                         ),
                         "on_goals_against": int(
                             (
-                                get_cell_by_stat(row, "on_goals_against").text.strip()
+                                get_cell_by_stat(row, "on_goals_against")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "on_goals_against")
                                 else 0
                             )
@@ -2210,7 +2377,9 @@ def scrape_player(url, output_csv):
                     {
                         "cards_yellow_red": int(
                             (
-                                get_cell_by_stat(row, "cards_yellow_red").text.strip()
+                                get_cell_by_stat(row, "cards_yellow_red")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "cards_yellow_red")
                                 else 0
                             )
@@ -2218,7 +2387,9 @@ def scrape_player(url, output_csv):
                         ),
                         "fouls": int(
                             (
-                                get_cell_by_stat(row, "fouls").text.strip()
+                                get_cell_by_stat(row, "fouls")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "fouls")
                                 else 0
                             )
@@ -2226,7 +2397,9 @@ def scrape_player(url, output_csv):
                         ),
                         "fouled": int(
                             (
-                                get_cell_by_stat(row, "fouled").text.strip()
+                                get_cell_by_stat(row, "fouled")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "fouled")
                                 else 0
                             )
@@ -2234,7 +2407,9 @@ def scrape_player(url, output_csv):
                         ),
                         "offsides": int(
                             (
-                                get_cell_by_stat(row, "offsides").text.strip()
+                                get_cell_by_stat(row, "offsides")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "offsides")
                                 else 0
                             )
@@ -2242,7 +2417,9 @@ def scrape_player(url, output_csv):
                         ),
                         "crosses": int(
                             (
-                                get_cell_by_stat(row, "crosses").text.strip()
+                                get_cell_by_stat(row, "crosses")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "crosses")
                                 else 0
                             )
@@ -2250,7 +2427,9 @@ def scrape_player(url, output_csv):
                         ),
                         "pens_won": int(
                             (
-                                get_cell_by_stat(row, "pens_won").text.strip()
+                                get_cell_by_stat(row, "pens_won")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "pens_won")
                                 else 0
                             )
@@ -2258,7 +2437,9 @@ def scrape_player(url, output_csv):
                         ),
                         "pens_conceded": int(
                             (
-                                get_cell_by_stat(row, "pens_conceded").text.strip()
+                                get_cell_by_stat(row, "pens_conceded")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "pens_conceded")
                                 else 0
                             )
@@ -2266,7 +2447,9 @@ def scrape_player(url, output_csv):
                         ),
                         "own_goals": int(
                             (
-                                get_cell_by_stat(row, "own_goals").text.strip()
+                                get_cell_by_stat(row, "own_goals")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "own_goals")
                                 else 0
                             )
@@ -2274,7 +2457,9 @@ def scrape_player(url, output_csv):
                         ),
                         "ball_recoveries": int(
                             (
-                                get_cell_by_stat(row, "ball_recoveries").text.strip()
+                                get_cell_by_stat(row, "ball_recoveries")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "ball_recoveries")
                                 else 0
                             )
@@ -2282,7 +2467,9 @@ def scrape_player(url, output_csv):
                         ),
                         "aerials_won": int(
                             (
-                                get_cell_by_stat(row, "aerials_won").text.strip()
+                                get_cell_by_stat(row, "aerials_won")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "aerials_won")
                                 else 0
                             )
@@ -2290,7 +2477,9 @@ def scrape_player(url, output_csv):
                         ),
                         "aerials_lost": int(
                             (
-                                get_cell_by_stat(row, "aerials_lost").text.strip()
+                                get_cell_by_stat(row, "aerials_lost")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "aerials_lost")
                                 else 0
                             )
@@ -2312,7 +2501,9 @@ def scrape_player(url, output_csv):
                     {
                         "dom_lg_games": int(
                             (
-                                get_cell_by_stat(row, "dom_lg_games").text.strip()
+                                get_cell_by_stat(row, "dom_lg_games")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "dom_lg_games")
                                 else 0
                             )
@@ -2320,7 +2511,9 @@ def scrape_player(url, output_csv):
                         ),
                         "dom_lg_minutes": int(
                             (
-                                get_cell_by_stat(row, "dom_lg_minutes").text.strip()
+                                get_cell_by_stat(row, "dom_lg_minutes")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "dom_lg_minutes")
                                 else 0
                             )
@@ -2328,7 +2521,9 @@ def scrape_player(url, output_csv):
                         ),
                         "dom_lg_goals": int(
                             (
-                                get_cell_by_stat(row, "dom_lg_goals").text.strip()
+                                get_cell_by_stat(row, "dom_lg_goals")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "dom_lg_goals")
                                 else 0
                             )
@@ -2336,7 +2531,9 @@ def scrape_player(url, output_csv):
                         ),
                         "dom_lg_assists": int(
                             (
-                                get_cell_by_stat(row, "dom_lg_assists").text.strip()
+                                get_cell_by_stat(row, "dom_lg_assists")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "dom_lg_assists")
                                 else 0
                             )
@@ -2344,7 +2541,9 @@ def scrape_player(url, output_csv):
                         ),
                         "dom_cup_games": int(
                             (
-                                get_cell_by_stat(row, "dom_cup_games").text.strip()
+                                get_cell_by_stat(row, "dom_cup_games")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "dom_cup_games")
                                 else 0
                             )
@@ -2352,7 +2551,9 @@ def scrape_player(url, output_csv):
                         ),
                         "dom_cup_minutes": int(
                             (
-                                get_cell_by_stat(row, "dom_cup_minutes").text.strip()
+                                get_cell_by_stat(row, "dom_cup_minutes")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "dom_cup_minutes")
                                 else 0
                             )
@@ -2360,7 +2561,9 @@ def scrape_player(url, output_csv):
                         ),
                         "dom_cup_goals": int(
                             (
-                                get_cell_by_stat(row, "dom_cup_goals").text.strip()
+                                get_cell_by_stat(row, "dom_cup_goals")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "dom_cup_goals")
                                 else 0
                             )
@@ -2368,7 +2571,9 @@ def scrape_player(url, output_csv):
                         ),
                         "dom_cup_assists": int(
                             (
-                                get_cell_by_stat(row, "dom_cup_assists").text.strip()
+                                get_cell_by_stat(row, "dom_cup_assists")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "dom_cup_assists")
                                 else 0
                             )
@@ -2376,7 +2581,9 @@ def scrape_player(url, output_csv):
                         ),
                         "intl_cup_games": int(
                             (
-                                get_cell_by_stat(row, "intl_cup_games").text.strip()
+                                get_cell_by_stat(row, "intl_cup_games")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "intl_cup_games")
                                 else 0
                             )
@@ -2384,7 +2591,9 @@ def scrape_player(url, output_csv):
                         ),
                         "intl_cup_minutes": int(
                             (
-                                get_cell_by_stat(row, "intl_cup_minutes").text.strip()
+                                get_cell_by_stat(row, "intl_cup_minutes")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "intl_cup_minutes")
                                 else 0
                             )
@@ -2392,7 +2601,9 @@ def scrape_player(url, output_csv):
                         ),
                         "intl_cup_goals": int(
                             (
-                                get_cell_by_stat(row, "intl_cup_goals").text.strip()
+                                get_cell_by_stat(row, "intl_cup_goals")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "intl_cup_goals")
                                 else 0
                             )
@@ -2400,7 +2611,9 @@ def scrape_player(url, output_csv):
                         ),
                         "intl_cup_assists": int(
                             (
-                                get_cell_by_stat(row, "intl_cup_assists").text.strip()
+                                get_cell_by_stat(row, "intl_cup_assists")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "intl_cup_assists")
                                 else 0
                             )
@@ -2408,7 +2621,9 @@ def scrape_player(url, output_csv):
                         ),
                         "all_games": int(
                             (
-                                get_cell_by_stat(row, "all_games").text.strip()
+                                get_cell_by_stat(row, "all_games")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "all_games")
                                 else 0
                             )
@@ -2416,7 +2631,9 @@ def scrape_player(url, output_csv):
                         ),
                         "all_minutes": int(
                             (
-                                get_cell_by_stat(row, "all_minutes").text.strip()
+                                get_cell_by_stat(row, "all_minutes")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "all_minutes")
                                 else 0
                             )
@@ -2424,7 +2641,9 @@ def scrape_player(url, output_csv):
                         ),
                         "all_goals": int(
                             (
-                                get_cell_by_stat(row, "all_goals").text.strip()
+                                get_cell_by_stat(row, "all_goals")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "all_goals")
                                 else 0
                             )
@@ -2432,7 +2651,9 @@ def scrape_player(url, output_csv):
                         ),
                         "all_assists": int(
                             (
-                                get_cell_by_stat(row, "all_assists").text.strip()
+                                get_cell_by_stat(row, "all_assists")
+                                .text.strip()
+                                .replace(",", "")
                                 if get_cell_by_stat(row, "all_assists")
                                 else 0
                             )
@@ -2466,17 +2687,23 @@ def scrape_player(url, output_csv):
                             else 0.0
                         ),
                         "gk_games": int(
-                            get_cell_by_stat(row, "gk_games").text.strip()
+                            get_cell_by_stat(row, "gk_games")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_games")
                             else 0
                         ),
                         "gk_games_starts": int(
-                            get_cell_by_stat(row, "gk_games_starts").text.strip()
+                            get_cell_by_stat(row, "gk_games_starts")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_games_starts")
                             else 0
                         ),
                         "gk_minutes": int(
-                            get_cell_by_stat(row, "gk_minutes").text.strip()
+                            get_cell_by_stat(row, "gk_minutes")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_minutes")
                             else 0
                         ),
@@ -2486,7 +2713,9 @@ def scrape_player(url, output_csv):
                             else 0.0
                         ),
                         "gk_goals_against": int(
-                            get_cell_by_stat(row, "gk_goals_against").text.strip()
+                            get_cell_by_stat(row, "gk_goals_against")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_goals_against")
                             else 0
                         ),
@@ -2496,14 +2725,16 @@ def scrape_player(url, output_csv):
                             else 0.0
                         ),
                         "gk_shots_on_target_against": int(
-                            get_cell_by_stat(
-                                row, "gk_shots_on_target_against"
-                            ).text.strip()
+                            get_cell_by_stat(row, "gk_shots_on_target_against")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_shots_on_target_against")
                             else 0
                         ),
                         "gk_saves": int(
-                            get_cell_by_stat(row, "gk_saves").text.strip()
+                            get_cell_by_stat(row, "gk_saves")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_saves")
                             else 0
                         ),
@@ -2513,22 +2744,30 @@ def scrape_player(url, output_csv):
                             else 0.0
                         ),
                         "gk_wins": int(
-                            get_cell_by_stat(row, "gk_wins").text.strip()
+                            get_cell_by_stat(row, "gk_wins")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_wins")
                             else 0
                         ),
                         "gk_ties": int(
-                            get_cell_by_stat(row, "gk_ties").text.strip()
+                            get_cell_by_stat(row, "gk_ties")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_ties")
                             else 0
                         ),
                         "gk_losses": int(
-                            get_cell_by_stat(row, "gk_losses").text.strip()
+                            get_cell_by_stat(row, "gk_losses")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_losses")
                             else 0
                         ),
                         "gk_clean_sheets": int(
-                            get_cell_by_stat(row, "gk_clean_sheets").text.strip()
+                            get_cell_by_stat(row, "gk_clean_sheets")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_clean_sheets")
                             else 0
                         ),
@@ -2538,22 +2777,30 @@ def scrape_player(url, output_csv):
                             else 0.0
                         ),
                         "gk_pens_att": int(
-                            get_cell_by_stat(row, "gk_pens_att").text.strip()
+                            get_cell_by_stat(row, "gk_pens_att")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_pens_att")
                             else 0
                         ),
                         "gk_pens_allowed": int(
-                            get_cell_by_stat(row, "gk_pens_allowed").text.strip()
+                            get_cell_by_stat(row, "gk_pens_allowed")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_pens_allowed")
                             else 0
                         ),
                         "gk_pens_saved": int(
-                            get_cell_by_stat(row, "gk_pens_saved").text.strip()
+                            get_cell_by_stat(row, "gk_pens_saved")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_pens_saved")
                             else 0
                         ),
                         "gk_pens_missed": int(
-                            get_cell_by_stat(row, "gk_pens_missed").text.strip()
+                            get_cell_by_stat(row, "gk_pens_missed")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_pens_missed")
                             else 0
                         ),
@@ -2569,31 +2816,37 @@ def scrape_player(url, output_csv):
                             else 0.0
                         ),
                         "gk_goals_against": int(
-                            get_cell_by_stat(row, "gk_goals_against").text.strip()
+                            get_cell_by_stat(row, "gk_goals_against")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_goals_against")
                             else 0
                         ),
                         "gk_pens_allowed": int(
-                            get_cell_by_stat(row, "gk_pens_allowed").text.strip()
+                            get_cell_by_stat(row, "gk_pens_allowed")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_pens_allowed")
                             else 0
                         ),
                         "gk_free_kick_goals_against": int(
-                            get_cell_by_stat(
-                                row, "gk_free_kick_goals_against"
-                            ).text.strip()
+                            get_cell_by_stat(row, "gk_free_kick_goals_against")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_free_kick_goals_against")
                             else 0
                         ),
                         "gk_corner_kick_goals_against": int(
-                            get_cell_by_stat(
-                                row, "gk_corner_kick_goals_against"
-                            ).text.strip()
+                            get_cell_by_stat(row, "gk_corner_kick_goals_against")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_corner_kick_goals_against")
                             else 0
                         ),
                         "gk_own_goals_against": int(
-                            get_cell_by_stat(row, "gk_own_goals_against").text.strip()
+                            get_cell_by_stat(row, "gk_own_goals_against")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_own_goals_against")
                             else 0
                         ),
@@ -2622,14 +2875,16 @@ def scrape_player(url, output_csv):
                             else 0.0
                         ),
                         "gk_passes_completed_launched": int(
-                            get_cell_by_stat(
-                                row, "gk_passes_completed_launched"
-                            ).text.strip()
+                            get_cell_by_stat(row, "gk_passes_completed_launched")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_passes_completed_launched")
                             else 0
                         ),
                         "gk_passes_launched": int(
-                            get_cell_by_stat(row, "gk_passes_launched").text.strip()
+                            get_cell_by_stat(row, "gk_passes_launched")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_passes_launched")
                             else 0
                         ),
@@ -2639,12 +2894,16 @@ def scrape_player(url, output_csv):
                             else 0.0
                         ),
                         "gk_passes": int(
-                            get_cell_by_stat(row, "gk_passes").text.strip()
+                            get_cell_by_stat(row, "gk_passes")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_passes")
                             else 0
                         ),
                         "gk_passes_throws": int(
-                            get_cell_by_stat(row, "gk_passes_throws").text.strip()
+                            get_cell_by_stat(row, "gk_passes_throws")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_passes_throws")
                             else 0
                         ),
@@ -2659,7 +2918,9 @@ def scrape_player(url, output_csv):
                             else 0.0
                         ),
                         "gk_goal_kicks": int(
-                            get_cell_by_stat(row, "gk_goal_kicks").text.strip()
+                            get_cell_by_stat(row, "gk_goal_kicks")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_goal_kicks")
                             else 0
                         ),
@@ -2678,12 +2939,16 @@ def scrape_player(url, output_csv):
                             else 0.0
                         ),
                         "gk_crosses": int(
-                            get_cell_by_stat(row, "gk_crosses").text.strip()
+                            get_cell_by_stat(row, "gk_crosses")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_crosses")
                             else 0
                         ),
                         "gk_crosses_stopped": int(
-                            get_cell_by_stat(row, "gk_crosses_stopped").text.strip()
+                            get_cell_by_stat(row, "gk_crosses_stopped")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_crosses_stopped")
                             else 0
                         ),
@@ -2693,9 +2958,9 @@ def scrape_player(url, output_csv):
                             else 0.0
                         ),
                         "gk_def_actions_outside_pen_area": int(
-                            get_cell_by_stat(
-                                row, "gk_def_actions_outside_pen_area"
-                            ).text.strip()
+                            get_cell_by_stat(row, "gk_def_actions_outside_pen_area")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "gk_def_actions_outside_pen_area")
                             else 0
                         ),
@@ -2722,95 +2987,122 @@ def scrape_player(url, output_csv):
                     {
                         # Domestic league
                         "dom_lg_games": int(
-                            get_cell_by_stat(row, "dom_lg_games").text.strip()
+                            get_cell_by_stat(row, "dom_lg_games")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "dom_lg_games")
                             else 0
                         ),
                         "dom_lg_minutes": int(
-                            get_cell_by_stat(row, "dom_lg_minutes").text.strip()
+                            get_cell_by_stat(row, "dom_lg_minutes")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "dom_lg_minutes")
                             else 0
                         ),
                         "dom_lg_gk_goals_against": int(
-                            get_cell_by_stat(
-                                row, "dom_lg_gk_goals_against"
-                            ).text.strip()
+                            get_cell_by_stat(row, "dom_lg_gk_goals_against")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "dom_lg_gk_goals_against")
                             else 0
                         ),
                         "dom_lg_gk_clean_sheets": int(
-                            get_cell_by_stat(row, "dom_lg_gk_clean_sheets").text.strip()
+                            get_cell_by_stat(row, "dom_lg_gk_clean_sheets")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "dom_lg_gk_clean_sheets")
                             else 0
                         ),
                         # Domestic cup
                         "dom_cup_games": int(
-                            get_cell_by_stat(row, "dom_cup_games").text.strip()
-                            if get_cell_by_stat(row, "dom_cup_games")
-                            else 0
+                            (
+                                get_cell_by_stat(row, "dom_cup_games")
+                                .text.strip()
+                                .replace(",", "")
+                                if get_cell_by_stat(row, "dom_cup_games")
+                                and get_cell_by_stat(row, "dom_cup_games")
+                                .text.strip()
+                                .replace(",", "")
+                                else 0
+                            )
+                            or 0
                         ),
                         "dom_cup_minutes": int(
-                            get_cell_by_stat(row, "dom_cup_minutes").text.strip()
+                            get_cell_by_stat(row, "dom_cup_minutes")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "dom_cup_minutes")
                             else 0
                         ),
                         "dom_cup_gk_goals_against": int(
-                            get_cell_by_stat(
-                                row, "dom_cup_gk_goals_against"
-                            ).text.strip()
+                            get_cell_by_stat(row, "dom_cup_gk_goals_against")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "dom_cup_gk_goals_against")
                             else 0
                         ),
                         "dom_cup_gk_clean_sheets": int(
-                            get_cell_by_stat(
-                                row, "dom_cup_gk_clean_sheets"
-                            ).text.strip()
+                            get_cell_by_stat(row, "dom_cup_gk_clean_sheets")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "dom_cup_gk_clean_sheets")
                             else 0
                         ),
                         # International cup
                         "intl_cup_games": int(
-                            get_cell_by_stat(row, "intl_cup_games").text.strip()
+                            get_cell_by_stat(row, "intl_cup_games")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "intl_cup_games")
                             else 0
                         ),
                         "intl_cup_minutes": int(
-                            get_cell_by_stat(row, "intl_cup_minutes").text.strip()
+                            get_cell_by_stat(row, "intl_cup_minutes")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "intl_cup_minutes")
                             else 0
                         ),
                         "intl_cup_gk_goals_against": int(
-                            get_cell_by_stat(
-                                row, "intl_cup_gk_goals_against"
-                            ).text.strip()
+                            get_cell_by_stat(row, "intl_cup_gk_goals_against")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "intl_cup_gk_goals_against")
                             else 0
                         ),
                         "intl_cup_gk_clean_sheets": int(
-                            get_cell_by_stat(
-                                row, "intl_cup_gk_clean_sheets"
-                            ).text.strip()
+                            get_cell_by_stat(row, "intl_cup_gk_clean_sheets")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "intl_cup_gk_clean_sheets")
                             else 0
                         ),
-                        # All competitions
                         "all_games": int(
-                            get_cell_by_stat(row, "all_games").text.strip()
+                            get_cell_by_stat(row, "all_games")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "all_games")
                             else 0
                         ),
                         "all_minutes": int(
-                            get_cell_by_stat(row, "all_minutes").text.strip()
+                            get_cell_by_stat(row, "all_minutes")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "all_minutes")
                             else 0
                         ),
                         "all_gk_goals_against": int(
-                            get_cell_by_stat(row, "all_gk_goals_against").text.strip()
+                            get_cell_by_stat(row, "all_gk_goals_against")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "all_gk_goals_against")
                             else 0
                         ),
                         "all_gk_clean_sheets": int(
-                            get_cell_by_stat(row, "all_gk_clean_sheets").text.strip()
+                            get_cell_by_stat(row, "all_gk_clean_sheets")
+                            .text.strip()
+                            .replace(",", "")
                             if get_cell_by_stat(row, "all_gk_clean_sheets")
                             else 0
                         ),
