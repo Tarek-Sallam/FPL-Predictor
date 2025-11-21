@@ -775,7 +775,15 @@ def scrape_player_stats(url, output_csv):
     tables = driver.find_elements(By.CSS_SELECTOR, "table.stats_table")
 
     for table in tables:
-        print(table.get_attribute("id"))
+        id = table.get_attribute("id")
+        if "scout_summary" in id:
+            continue
+        if "similar" in id:
+            continue
+        if "last_5_matchlogs" in id:
+            continue
+
+        print(id)
         html = table.get_attribute("outerHTML")
         soup = BeautifulSoup(html, "html.parser")
         rows = soup.select("tbody tr")
@@ -958,6 +966,15 @@ def scrape_all_players(
                                 print(f"[STATS] Failed to scrape stats for {href}: {e}")
                                 traceback.print_exc()
                                 time.sleep(5)  # wait a bit before retrying
+
+
+def scrape_team_stats():
+    pass
+
+
+def scrape_prem_team_standings():
+    # this or maybe just calculate it over time
+    pass
 
 
 if __name__ == "__main__":
