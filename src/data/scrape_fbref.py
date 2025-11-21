@@ -932,7 +932,9 @@ def scrape_all_players(
                     hash_name = "_".join(href.split("/")[-2:])
 
                     # Scrape player info with infinite retry
-                    info_file = os.path.join(output_folder, "player_info", f"{hash_name}.csv")
+                    info_file = os.path.join(
+                        output_folder, "player_info", f"{hash_name}.csv"
+                    )
                     if not os.path.isfile(info_file):
                         while True:
                             try:
@@ -944,7 +946,9 @@ def scrape_all_players(
                                 time.sleep(5)  # wait a bit before retrying
 
                     # Scrape player stats with infinite retry
-                    stats_file = os.path.join(output_folder, "player_stats", f"{hash_name}.csv)
+                    stats_file = os.path.join(
+                        output_folder, "player_stats", f"{hash_name}.csv"
+                    )
                     if not os.path.isfile(stats_file):
                         while True:
                             try:
