@@ -913,6 +913,8 @@ def scrape_all_players(
     start_match=1,
     link_data_folder="./data/raw/single_matches",
     output_folder="./data/raw/players",
+    max_retries=3,
+    failed_output_file="./data/raw/players/players_not_working.txt",
 ):
     os.makedirs(os.path.join(output_folder, "player_stats"), exist_ok=True)
     os.makedirs(os.path.join(output_folder, "player_info"), exist_ok=True)
@@ -922,6 +924,7 @@ def scrape_all_players(
             for j in range(
                 start_match if i == start_week and year == start_year else 1, 11
             ):
+
                 match_file = os.path.join(
                     link_data_folder,
                     f"{year}_{year+1}_matches",
@@ -939,33 +942,42 @@ def scrape_all_players(
                 for href in hrefs:
                     hash_name = "_".join(href.split("/")[-2:])
 
-                    # Scrape player info with infinite retry
+                    def try_scrape(func, out_file):
+                        for attempt in range(1, max_retries + 1):
+                            try:
+                                func(href, out_file)
+                                return True
+                            except Exception as e:
+                                print(
+                                    f"[{attempt}/{max_retries}] Failed {func.__name__} for {href}: {e}"
+                                )
+                                traceback.print_exc()
+                                time.sleep(3)
+                        return False
+
                     info_file = os.path.join(
                         output_folder, "player_info", f"{hash_name}.csv"
                     )
-                    if not os.path.isfile(info_file):
-                        while True:
-                            try:
-                                scrape_player_info(href, info_file)
-                                break  # success, exit loop
-                            except Exception as e:
-                                print(f"[INFO] Failed to scrape info for {href}: {e}")
-                                traceback.print_exc()
-                                time.sleep(5)  # wait a bit before retrying
-
-                    # Scrape player stats with infinite retry
                     stats_file = os.path.join(
                         output_folder, "player_stats", f"{hash_name}.csv"
                     )
-                    if not os.path.isfile(stats_file):
-                        while True:
-                            try:
-                                scrape_player_stats(href, stats_file)
-                                break  # success, exit loop
-                            except Exception as e:
-                                print(f"[STATS] Failed to scrape stats for {href}: {e}")
-                                traceback.print_exc()
-                                time.sleep(5)  # wait a bit before retrying
+
+                    ok = False
+                    if not os.path.isfile(info_file):
+                        ok = try_scrape(scrape_player_info, info_file)
+                        if not ok:
+                            with open(failed_output_file, "a") as f:
+                                f.write(f"INFO_FAILED: {href}\n")
+                            continue
+
+                    if not os.path.isfile(stats_file) and ok:
+                        ok = try_scrape(scrape_player_stats, stats_file)
+                        if not ok:
+                            with open(failed_output_file, "a") as f:
+                                f.write(f"STATS_FAILED: {href}\n")
+                            continue
+                    else:
+                        print(f"Player {hash_name} already scraped.")
 
 
 def scrape_team_stats():
