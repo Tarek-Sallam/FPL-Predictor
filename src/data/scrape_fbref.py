@@ -11,6 +11,7 @@ import unicodedata
 from bs4 import BeautifulSoup
 import traceback
 
+
 def get_cell_by_stat(row, stat_name):
     try:
         cell = row.find_element(By.CSS_SELECTOR, f"td[data-stat='{stat_name}']")
@@ -896,6 +897,7 @@ def scrape_player_info(url, output_csv):
     df = pd.DataFrame([player])
     df.to_csv(output_csv, index=False)
 
+
 def scrape_all_players(
     start_year=2017,
     end_year=2024,
@@ -960,7 +962,7 @@ if __name__ == "__main__":
     #     "https://fbref.com/en/matches/a54e56e3/Burnley-Manchester-City-February-3-2018-Premier-League",
     #     "match.csv",
     # )
-    # scrape_all_single_matches_no_stop()
+    scrape_all_single_matches_no_stop()
 
     # scrape_player_info(
     #     "https://fbref.com/en/players/38c7feef/Alex-Oxlade-Chamberlain",
