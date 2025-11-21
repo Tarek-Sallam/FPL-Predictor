@@ -919,8 +919,20 @@ def scrape_all_players(
     os.makedirs(os.path.join(output_folder, "player_stats"), exist_ok=True)
     os.makedirs(os.path.join(output_folder, "player_info"), exist_ok=True)
 
+    failed_hrefs = set()
+    if os.path.isfile(failed_output_file):
+        with open(failed_output_file, "r") as f:
+            for line in f:
+                if ":" in line:
+                    href = line.split(":", 1)[1].strip()
+                    failed_hrefs.add(href)
+
+    print(f"Loaded {len(failed_hrefs)} failed players. Will skip them.")
+
     for year in range(start_year, end_year + 1):
         for i in range(start_week if year == start_year else 1, 39):
+            print(f"Year: {year}, Week: {i}")
+
             for j in range(
                 start_match if i == start_week and year == start_year else 1, 11
             ):
@@ -940,6 +952,11 @@ def scrape_all_players(
                 hrefs = df["player_href"].to_list()
 
                 for href in hrefs:
+
+                    if href in failed_hrefs:
+                        print(f"Skipping failed player: {href}")
+                        continue
+
                     hash_name = "_".join(href.split("/")[-2:])
 
                     def try_scrape(func, out_file):
@@ -962,19 +979,20 @@ def scrape_all_players(
                         output_folder, "player_stats", f"{hash_name}.csv"
                     )
 
-                    ok = False
                     if not os.path.isfile(info_file):
                         ok = try_scrape(scrape_player_info, info_file)
                         if not ok:
                             with open(failed_output_file, "a") as f:
                                 f.write(f"INFO_FAILED: {href}\n")
+                            failed_hrefs.add(href)
                             continue
 
-                    if not os.path.isfile(stats_file) and ok:
+                    if not os.path.isfile(stats_file):
                         ok = try_scrape(scrape_player_stats, stats_file)
                         if not ok:
                             with open(failed_output_file, "a") as f:
                                 f.write(f"STATS_FAILED: {href}\n")
+                            failed_hrefs.add(href)
                             continue
                     else:
                         print(f"Player {hash_name} already scraped.")
