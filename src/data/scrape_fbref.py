@@ -998,8 +998,58 @@ def scrape_all_players(
                         print(f"Player {hash_name} already scraped.")
 
 
-def scrape_team_stats():
-    pass
+def get_league_from_team(team_url):
+    options = webdriver.ChromeOptions()
+    options.add_argument("--headless")
+    options.add_argument("--disable-blink-features=AutomationControlled")
+    options.add_argument(
+        "user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
+    )
+    driver = webdriver.Chrome(options=options)
+
+    driver.get(team_url)
+
+    WebDriverWait(driver, 20).until(
+        EC.presence_of_all_elements_located((By.CSS_SELECTOR, "div#info a"))
+    )
+    time.sleep(3)
+    hrefs = driver.find_elements(
+        By.CSS_SELECTOR, "div#info div[data-template='Partials/Teams/Summary'] p a"
+    )
+    league_href = None
+    for href in hrefs:
+        if href.startswith("/en/comps") or href.startswith(
+            "https://fbref.com/en/comps"
+        ):
+            league_href = href
+    if league_href:
+        if not league_href.startswith("https://fbref.com/en/comps"):
+            league_href = "https://fbref.com/en/comps" + league_href
+
+        link = "/".join(league_href.split("/")[-3:])
+        return "https://fbref.com/en/comps/" + link
+    return None
+
+
+def get_leagues(
+    start_year=2017,
+    end_year=2024,
+    player_data_folder="./data/raw/players/player_stats",
+    output_file="./data/raw/leagues.csv",
+):
+    teams_checked = []
+    leagues = []
+    for player_file in os.list_dir(player_data_folder):
+        df = pd.read_csv(os.path.join(player_data_folder, player_file))
+        df = df[df["season"].str.split("-")[0].astype(int) >= 2017]
+        for team_href in df["team_href"]:
+            if team_href not in teams_checked:
+                league = get_league_from_team(team_href)
+                if league not in leagues:
+                    leagues.append({"league_href": league})
+                teams_checked.append(team_href)
+
+    return pd.DataFrame(leagues)
 
 
 def scrape_prem_team_standings():
