@@ -10,19 +10,24 @@ os.makedirs(OUT, exist_ok=True)
 
 league_map, next_league_id = {}, 1
 team_map, next_team_id = {}, 1
+prem_team_map = {}
 player_map, next_player_id = {}, 1
+match_map, next_match_id = {}, 1
+formation_map = {}
 team_season_set = ()
 
 leagues = []
 teams = []
 players = []
 player_season = []
+player_game = []
+game = []
 league_season = []
 
 # load league information
 info_files = glob(f"{ROOT}/leagues/league_info/*.csv")
 for f in info_files:
-    hash = f.split("_")[0]
+    hash = os.path.basename(f).split("_")[0]
     if hash not in league_map:
         df = pd.read_csv(f)
         for _, r in df.iterrows():
@@ -40,8 +45,9 @@ print(f"Exported league information to: {OUT}/leagues.csv")
 # load team information
 league_stat_files = glob(f"{ROOT}/leagues/league_stats/*.csv")
 for f in league_stat_files:
-    hash = f.split("_")[0]
-    year = f.split("_")[1]
+    file = os.path.basename(f)
+    hash = file.split("_")[0]
+    year = file.split("_")[1]
     league_id = league_map(hash)
     df = pd.read_csv(f)
     for _, r in df.iterrows():
@@ -49,6 +55,9 @@ for f in league_stat_files:
         team_hash = r["team_href"].split("/")[5]
         if team_hash not in team_map:
             team_map[hash] = next_team_id
+            if hash == "9":
+                prem_team_map[team_name] = next_team_id
+
             teams.append([next_team_id, team_name])
             next_team_id += 1
 
@@ -61,7 +70,7 @@ print(f"Exported team information to: {OUT}/teams.csv")
 # load player information
 info_files = glob(f"{ROOT}/players/player_info/*.csv")
 for f in info_files:
-    hash = f.split("_")[0]
+    hash = os.path.basename(f).split("_")[0]
     if hash not in player_map:
         df = pd.read_csv(f)
         for _, r in df.iterrows():
@@ -302,8 +311,9 @@ league_season_cols = [
 ]
 
 for f in info_files:
-    hash = f.split("_")[0]
-    season = f.split("_")[1]
+    file = os.path.basename(f)
+    hash = file.split("_")[0]
+    season = file.split("_")[1]
     if hash in league_map:
         league_id = league_map(hash)
         df = pd.read_csv(f)
@@ -318,7 +328,7 @@ for f in info_files:
             team_hash = r["team_href"].split("/")[5]
             team_id = team_map[team_hash]
             row = [team_id, league_id, season]
-            team_season_set.add([team_id, season])
+            team_season_set.add((team_id, season))
 
             for col_info in league_season_cols:
                 col = col_info["col_name"]
@@ -540,7 +550,7 @@ player_season_cols = [
 ]
 
 for f in info_files:
-    hash = f.split("_")[0]
+    hash = os.path.basename(f).split("_")[0]
     if hash in player_map:
         player_id = player_map(hash)
         df = pd.read_csv(f)
@@ -555,7 +565,7 @@ for f in info_files:
             season = r["season"]
             team_hash = r["team_href"].split("/")[5]
             team_id = team_map[team_hash]
-            if [team_id, season] in team_season_set:
+            if (team_id, season) in team_season_set:
                 row = [player_id, team_id, season]
                 for col_info in player_season_cols:
                     col = col_info["col_name"]
@@ -612,4 +622,264 @@ pd.DataFrame(
 ).drop_duplicates(subset=["player_id", "team_id", "season"]).to_csv(
     f"{OUT}/player_seasons.csv", index=False
 )
-print(f"Exported player information to: {OUT}/player_seasons.csv")
+print(f"Exported player season information to: {OUT}/player_seasons.csv")
+
+player_game_cols = [
+    {"col_name": "shirtnumber", "col_default": 0},
+    {"col_name": "position", "col_default": ""},
+    {"col_name": "age", "col_default": 0},
+    {"col_name": "minutes", "col_default": 0},
+    {"col_name": "goals", "col_default": 0},
+    {"col_name": "assists", "col_default": 0},
+    {"col_name": "pens_made", "col_default": 0},
+    {"col_name": "pens_att", "col_default": 0},
+    {"col_name": "shots", "col_default": 0},
+    {"col_name": "shots_on_target", "col_default": 0},
+    {"col_name": "cards_yellow", "col_default": 0},
+    {"col_name": "cards_red", "col_default": 0},
+    {"col_name": "touches", "col_default": 0},
+    {"col_name": "tackles", "col_default": 0},
+    {"col_name": "interceptions", "col_default": 0},
+    {"col_name": "blocks", "col_default": 0},
+    {"col_name": "xg", "col_default": 0.0},
+    {"col_name": "npxg", "col_default": 0.0},
+    {"col_name": "xg_assist", "col_default": 0.0},
+    {"col_name": "sca", "col_default": 0},
+    {"col_name": "gca", "col_default": 0},
+    {"col_name": "passes_completed", "col_default": 0},
+    {"col_name": "passes", "col_default": 0},
+    {"col_name": "passes_pct", "col_default": 0.0},
+    {"col_name": "progressive_passes", "col_default": 0},
+    {"col_name": "carries", "col_default": 0},
+    {"col_name": "progressive_carries", "col_default": 0},
+    {"col_name": "take_ons", "col_default": 0},
+    {"col_name": "take_ons_won", "col_default": 0},
+    {"col_name": "passes_total_distance", "col_default": 0},
+    {"col_name": "passes_progressive_distance", "col_default": 0},
+    {"col_name": "passes_completed_short", "col_default": 0},
+    {"col_name": "passes_short", "col_default": 0},
+    {"col_name": "passes_pct_short", "col_default": 0.0},
+    {"col_name": "passes_completed_medium", "col_default": 0},
+    {"col_name": "passes_medium", "col_default": 0},
+    {"col_name": "passes_pct_medium", "col_default": 0.0},
+    {"col_name": "passes_completed_long", "col_default": 0},
+    {"col_name": "passes_long", "col_default": 0},
+    {"col_name": "passes_pct_long", "col_default": 0.0},
+    {"col_name": "pass_xa", "col_default": 0.0},
+    {"col_name": "assisted_shots", "col_default": 0},
+    {"col_name": "passes_into_final_third", "col_default": 0},
+    {"col_name": "passes_into_penalty_area", "col_default": 0},
+    {"col_name": "crosses_into_penalty_area", "col_default": 0},
+    {"col_name": "passes_live", "col_default": 0},
+    {"col_name": "passes_dead", "col_default": 0},
+    {"col_name": "passes_free_kicks", "col_default": 0},
+    {"col_name": "through_balls", "col_default": 0},
+    {"col_name": "passes_switches", "col_default": 0},
+    {"col_name": "crosses", "col_default": 0},
+    {"col_name": "throw_ins", "col_default": 0},
+    {"col_name": "corner_kicks", "col_default": 0},
+    {"col_name": "corner_kicks_in", "col_default": 0},
+    {"col_name": "corner_kicks_out", "col_default": 0},
+    {"col_name": "corner_kicks_straight", "col_default": 0},
+    {"col_name": "passes_offsides", "col_default": 0},
+    {"col_name": "passes_blocked", "col_default": 0},
+    {"col_name": "tackles_won", "col_default": 0},
+    {"col_name": "tackles_def_3rd", "col_default": 0},
+    {"col_name": "tackles_mid_3rd", "col_default": 0},
+    {"col_name": "tackles_att_3rd", "col_default": 0},
+    {"col_name": "challenge_tackles", "col_default": 0},
+    {"col_name": "challenges", "col_default": 0},
+    {"col_name": "challenge_tackles_pct", "col_default": 0.0},
+    {"col_name": "challenges_lost", "col_default": 0},
+    {"col_name": "blocked_shots", "col_default": 0},
+    {"col_name": "blocked_passes", "col_default": 0},
+    {"col_name": "tackles_interceptions", "col_default": 0},
+    {"col_name": "clearances", "col_default": 0},
+    {"col_name": "errors", "col_default": 0},
+    {"col_name": "touches_def_pen_area", "col_default": 0},
+    {"col_name": "touches_def_3rd", "col_default": 0},
+    {"col_name": "touches_mid_3rd", "col_default": 0},
+    {"col_name": "touches_att_3rd", "col_default": 0},
+    {"col_name": "touches_att_pen_area", "col_default": 0},
+    {"col_name": "touches_live_ball", "col_default": 0},
+    {"col_name": "take_ons_won_pct", "col_default": 0.0},
+    {"col_name": "take_ons_tackled", "col_default": 0},
+    {"col_name": "take_ons_tackled_pct", "col_default": 0.0},
+    {"col_name": "carries_distance", "col_default": 0},
+    {"col_name": "carries_progressive_distance", "col_default": 0},
+    {"col_name": "carries_into_final_third", "col_default": 0},
+    {"col_name": "carries_into_penalty_area", "col_default": 0},
+    {"col_name": "miscontrols", "col_default": 0},
+    {"col_name": "dispossessed", "col_default": 0},
+    {"col_name": "passes_received", "col_default": 0},
+    {"col_name": "progressive_passes_received", "col_default": 0},
+    {"col_name": "cards_yellow_red", "col_default": 0},
+    {"col_name": "fouls", "col_default": 0},
+    {"col_name": "fouled", "col_default": 0},
+    {"col_name": "offsides", "col_default": 0},
+    {"col_name": "pens_won", "col_default": 0},
+    {"col_name": "pens_conceded", "col_default": 0},
+    {"col_name": "own_goals", "col_default": 0},
+    {"col_name": "ball_recoveries", "col_default": 0},
+    {"col_name": "aerials_won", "col_default": 0},
+    {"col_name": "aerials_lost", "col_default": 0},
+    {"col_name": "aerials_won_pct", "col_default": 0.0},
+    {"col_name": "gk_shots_on_target_against", "col_default": 0},
+    {"col_name": "gk_goals_against", "col_default": 0},
+    {"col_name": "gk_saves", "col_default": 0},
+    {"col_name": "gk_save_pct", "col_default": 0.0},
+    {"col_name": "gk_psxg", "col_default": 0.0},
+    {"col_name": "gk_passes_completed_launched", "col_default": 0},
+    {"col_name": "gk_passes_launched", "col_default": 0},
+    {"col_name": "gk_passes_pct_launched", "col_default": 0.0},
+    {"col_name": "gk_passes", "col_default": 0},
+    {"col_name": "gk_passes_throws", "col_default": 0},
+    {"col_name": "gk_pct_passes_launched", "col_default": 0.0},
+    {"col_name": "gk_passes_length_avg", "col_default": 0.0},
+    {"col_name": "gk_goal_kicks", "col_default": 0},
+    {"col_name": "gk_pct_goal_kicks_launched", "col_default": 0.0},
+    {"col_name": "gk_goal_kick_length_avg", "col_default": 0.0},
+    {"col_name": "gk_crosses", "col_default": 0},
+    {"col_name": "gk_crosses_stopped", "col_default": 0},
+    {"col_name": "gk_crosses_stopped_pct", "col_default": 0.0},
+    {"col_name": "gk_def_actions_outside_pen_area", "col_default": 0},
+    {"col_name": "gk_avg_distance_def_actions", "col_default": 0.0},
+]
+
+# load premier league playergame information
+for year in range(2017, 2025):
+    for week in range(1, 39):
+        matches = glob(
+            f"{ROOT}/single_matches/{year}_{year+1}_matches/week_{week}/*.csv"
+        )
+        for f in matches:
+            df = pd.read_csv(f)
+            teams = set(df["team"].to_list())
+            match_map[(year, week, teams)] = next_match_id
+            match_id = next_match_id
+            next_match_id += 1
+            team_1 = teams.pop()
+            team_2 = teams.pop()
+            formation_1 = df[df["team"] == team_1].head(1)[0]["formation"]
+            formation_2 = df[df["team"] == team_2].head(1)[0]["formation"]
+            formation_map[(year, week, team_1)] = formation_1
+            formation_map[(year, week, team_2)] = formation_2
+
+            for col_info in player_game_cols:
+                col = col_info["col_name"]
+                default = col_info["col_default"]
+
+                if col not in df.columns:
+                    df[col] = default
+
+            for _, r in df.iterrows():
+                team_id = prem_team_map[r["team"]]
+                player_hash = r["player_href"].split("/")[5]
+                player_id = player_map[player_hash]
+                row = [player_id, team_id, match_id]
+
+                for col_info in league_season_cols:
+                    col = col_info["col_name"]
+                    default = col_info["col_default"]
+
+                    val = r[col]
+                    if pd.isna(val):
+                        val = default
+                    else:
+                        if isinstance(default, int):
+                            val = int(pd.to_numeric(val, errors="coerce") or 0)
+                        elif isinstance(default, float):
+                            val = float(pd.to_numeric(val, errors="coerce") or 0.0)
+                        else:
+                            val = str(val)
+                    row.append(val)
+                player_game.append(row)
+
+pd.DataFrame(
+    player_game,
+    columns=["player_id", "team_id", "match_id"]
+    + [c["col_name"] for c in player_game_cols],
+).drop_duplicates(subset=["player_id", "team_id", "match_id"]).to_csv(
+    f"{OUT}/player_games.csv", index=False
+)
+print(f"Exported player game information to: {OUT}/player_games.csv")
+
+game_cols = [
+    {"col_name": "date", "col_default": ""},
+    {"col_name": "home_xg", "col_default": 0.0},
+    {"col_name": "home_score", "col_default": 0},
+    {"col_name": "away_xg", "col_default": 0.0},
+    {"col_name": "away_score", "col_default": 0},
+    {"col_name": "attendance", "col_default": 0},
+    {"col_name": "venue", "col_default": ""},
+    {"col_name": "referee", "col_default": ""},
+]
+
+# load premier league game information
+files = glob(f"{ROOT}/season_matches/*.csv")
+
+for f in files:
+    season = "-".join(os.path.basename(f).split("_")[:2])
+    if int(season.split("-")[0]) < 2017:
+        continue
+
+    df = pd.read_csv(f)
+    for col_info in game_cols:
+        col = col_info["col_name"]
+        default = col_info["col_default"]
+
+        if col not in df.columns:
+            df[col] = default
+
+    for _, r in df.iterrows():
+        home_team = r["home_team"]
+        away_team = r["away_team"]
+        home_team_id = prem_team_map(home_team)
+        away_team_id = prem_team_map(away_team)
+        week = r["gameweek"]
+        match_id = match_map((season, str(week), set(home_team, away_team)))
+        home_team_formation = formation_map((season, str(week), home_team))
+        away_team_formation = formation_map((season, str(week), away_team))
+        start_time = r["start_time"].split(" ")[0]
+
+        row = [
+            match_id,
+            home_team_id,
+            away_team_id,
+            home_team_formation,
+            away_team_formation,
+            week,
+            start_time,
+        ]
+
+        for col_info in game_cols:
+            col = col_info["col_name"]
+            default = col_info["col_default"]
+
+            val = r[col]
+            if pd.isna(val):
+                val = default
+            else:
+                if isinstance(default, int):
+                    val = int(pd.to_numeric(val, errors="coerce") or 0)
+                elif isinstance(default, float):
+                    val = float(pd.to_numeric(val, errors="coerce") or 0.0)
+                else:
+                    val = str(val)
+            row.append(val)
+        game.append(row)
+
+pd.DataFrame(
+    game,
+    columns=[
+        "match_id",
+        "home_team_id",
+        "away_team_id",
+        "home_team_formation",
+        "away_team_formation",
+        "week",
+        "start_time",
+    ]
+    + [c["col_name"] for c in game_cols],
+).drop_duplicates(subset=["match_id"]).to_csv(f"{OUT}/games.csv", index=False)
+print(f"Exported game information to: {OUT}/player_games.csv")
