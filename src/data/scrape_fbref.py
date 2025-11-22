@@ -861,46 +861,61 @@ def scrape_player_info(url, output_csv):
     h1 = soup.find("h1")
     player["name"] = h1.get_text(strip=True) if h1 else ""
 
-    # Go through all <p> tags for position, footed, height, weight
-    for p in soup.find_all("p"):
-        text = p.get_text(separator=" ", strip=True)
+    for tag in soup.find_all(["p", "span"]):
+        text = tag.get_text(" ", strip=True)
 
-        # Position & Footed
-        if "Position:" in text and "Footed:" in text:
-            # Example text: "Position: FW-MF (AM-CM-WM) ▪ Footed: Right"
-            m = re.search(r"Position:\s*(.*?)\s*▪\s*Footed:\s*(.*)", text)
+        # POSITION
+        if "Position:" in text:
+            m = re.search(r"Position:\s*(.*)", text)
             if m:
                 player["position"] = m.group(1)
-                player["footed"] = m.group(2)
 
-        # Height & weight
-        if "cm" in text and "kg" in text:
-            # Example: "180cm, 74kg (5-11, 165lb)"
-            m = re.search(r"(\d+)cm.*?(\d+)kg", text)
+        # FOOTED
+        if "Footed:" in text:
+            m = re.search(r"Footed:\s*(.*)", text)
+            if m:
+                player["footed"] = m.group(1)
+
+        # HEIGHT
+        if "cm" in text and "height_cm" not in player:
+            m = re.search(r"(\d{2,3})\s*cm", text)
             if m:
                 player["height_cm"] = m.group(1)
-                player["weight_kg"] = m.group(2)
 
-    # Born
-    born_tag = soup.find("strong", string="Born:")
-    if born_tag:
-        dob_span = born_tag.find_next("span")
-        player["dob"] = dob_span.get_text(strip=True) if dob_span else ""
-        # Place of birth is usually next span
-        place_span = dob_span.find_next_sibling("span") if dob_span else None
-        player["birth_place"] = place_span.get_text(strip=True) if place_span else ""
+        # WEIGHT
+        if "kg" in text and "weight_kg" not in player:
+            m = re.search(r"(\d{2,3})\s*kg", text)
+            if m:
+                player["weight_kg"] = m.group(1)
 
-    # National team
-    nt_tag = soup.find("strong", string="National Team:")
-    if nt_tag:
-        a_tag = nt_tag.find_next("a")
-        player["national_team"] = a_tag.get_text(strip=True) if a_tag else ""
+        # BORN / DOB
+        if "Born:" in text and "dob" not in player:
+            # Check for span with id="necro-birth"
+            dob_span = tag.find_next("span", {"id": "necro-birth"})
+            if dob_span:
+                player["dob"] = dob_span.get_text(strip=True)
+                # Place of birth might be next span
+                place_span = dob_span.find_next_sibling("span")
+                if place_span:
+                    player["birth_place"] = place_span.get_text(strip=True)
 
-    # Instagram
-    insta_tag = soup.find("strong", string="Instagram:")
-    if insta_tag:
-        a_tag = insta_tag.find_next("a")
-        player["instagram"] = a_tag.get("href") if a_tag else ""
+        # NATIONAL TEAM
+        if "National Team:" in text and "national_team" not in player:
+            a_tag = tag.find_next("a")
+            if a_tag:
+                player["national_team"] = a_tag.get_text(strip=True)
+
+        # YOUTH NATIONAL TEAM
+        if "Youth National Team:" in text and "youth_national_team" not in player:
+            a_tag = tag.find_next("a")
+            if a_tag:
+                player["youth_national_team"] = a_tag.get_text(strip=True)
+
+        # INSTAGRAM
+        if "Instagram:" in text and "instagram" not in player:
+            a_tag = tag.find_next("a")
+            if a_tag:
+                player["instagram"] = a_tag.get("href")
 
     df = pd.DataFrame([player])
     df.to_csv(output_csv, index=False)
@@ -1784,6 +1799,28 @@ def get_all_league_info(
                 f.write(f"{league_href}\n")
 
 
+def fix_player_info(
+    root_dir="./data/raw/players/player_info",
+    failed_file="./data/raw/players/players_not_working.txt",
+):
+    for f in os.listdir(root_dir):
+        df = pd.read_csv(os.path.join(root_dir, f))
+        if "position" not in df:
+            href = df["player_href"]
+            success = False
+            for attempt in range(3):
+                try:
+                    scrape_player_info(href, os.path.join(root_dir, f))
+                except Exception as e:
+                    print(e)
+                    print("trying_again")
+
+            if not success:
+                print(f"Failed to get player {href} after 3 attempts")
+                with open(failed_file, "a") as f:
+                    f.write(f"{href}\n")
+
+
 if __name__ == "__main__":
     # scrape_player_stats("https://fbref.com/en/players/71672fa0/Petr-Cech", "cech.csv")
     # scrape_single_match(
@@ -1801,4 +1838,5 @@ if __name__ == "__main__":
     #     "test.csv",
     # )
     # get_leagues()
-    get_all_league_info()
+    # get_all_league_info()
+    fix_player_info()
