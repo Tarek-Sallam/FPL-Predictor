@@ -1693,6 +1693,97 @@ def get_league_stats(league_url, output_csv):
     return df
 
 
+def get_league_info(league_url, output_csv):
+    options = webdriver.ChromeOptions()
+    options.add_argument("--headless")
+    options.add_argument("--disable-blink-features=AutomationControlled")
+    options.add_argument(
+        "user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
+    )
+    driver = webdriver.Chrome(options=options)
+
+    driver.get(league_url)
+
+    data = {"league_href": league_url}
+
+    WebDriverWait(driver, 30).until(
+        EC.presence_of_all_elements_located(
+            (By.CSS_SELECTOR, "div#info h1, div#info p")
+        )
+    )
+    time.sleep(3)
+
+    div = driver.find_element(By.CSS_SELECTOR, "div#info")
+    html = div.get_attribute("outerHTML")
+    soup = BeautifulSoup(html, "html.parser")
+    h1 = soup.select("h1")[0]
+    name = " ".join(h1.get_text(strip=True).split(" ")[1:-1])
+    data["name"] = name
+    ps = soup.select("p")
+    for p in ps:
+        strong = p.find("strong")
+        if not strong:
+            continue
+
+        label = strong.get_text(strip=True)
+
+        if label == "Governing Country":
+            country = p.select("a")[0].get_text(strip=True)
+
+        if label == "Level":
+            text = p.get_text(strip=True)
+            level = int(re.search(r"\d+", text).group())
+
+    data["country"] = country
+    data["level"] = level
+
+    df = pd.DataFrame([data])
+    df.to_csv(output_csv, index=False)
+    return df
+
+
+def get_all_league_info(
+    league_stats_folder="./data/raw/leagues/league_stats",
+    league_info_folder="./data/raw/leagues/league_info",
+    failed_file="./data/raw/leagues/leagues_failed_to_get_info.txt",
+):
+    os.makedirs(league_info_folder, exist_ok=True)
+    leagues_checked = set()
+    for file in os.listdir(league_info_folder):
+        df = pd.read_csv(os.path.join(league_info_folder, file))
+        leagues_checked.add(df["league_href"].head(1)[0])
+
+    for file in os.listdir(league_stats_folder):
+        df = pd.read_csv(os.path.join(league_stats_folder, file))
+        league_href = df["league_href"].head(1)[0]
+        success = False
+        for attempt in range(3):
+            try:
+                if league_href in leagues_checked:
+                    print(f"Already checked league {league_href}")
+                    success = True
+                    break
+
+                league_df = get_league_info(
+                    league_href, os.path.join(league_info_folder, file)
+                )
+                if not league_df.empty:
+                    leagues_checked.add(league_href)
+                    success = True
+                    print(f"Added {league_href}")
+                    break
+
+            except Exception as e:
+                print(f"Error fetching league {league_href}: {e}")
+                if attempt < 2:
+                    print(f"Retrying {league_href} (attempt {attempt+2}/3)...")
+                    time.sleep(1)
+        if not success:
+            print(f"Failed to get league {league_href} after 3 attempts")
+            with open(failed_file, "a") as f:
+                f.write(f"{league_href}\n")
+
+
 if __name__ == "__main__":
     # scrape_player_stats("https://fbref.com/en/players/71672fa0/Petr-Cech", "cech.csv")
     # scrape_single_match(
@@ -1709,4 +1800,5 @@ if __name__ == "__main__":
     #     "https://fbref.com/en/comps/9/2024-2025/2024-2025-Premier-League-Stats",
     #     "test.csv",
     # )
-    get_leagues()
+    # get_leagues()
+    get_all_league_info()
