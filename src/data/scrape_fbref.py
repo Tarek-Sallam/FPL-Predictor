@@ -1806,11 +1806,13 @@ def fix_player_info(
     for f in os.listdir(root_dir):
         df = pd.read_csv(os.path.join(root_dir, f))
         if "position" not in df:
-            href = df["player_href"]
+            href = df["player_href"].head(1)[0]
             success = False
             for attempt in range(3):
                 try:
                     scrape_player_info(href, os.path.join(root_dir, f))
+                    success = True
+                    break
                 except Exception as e:
                     print(e)
                     print("trying_again")
@@ -1819,6 +1821,8 @@ def fix_player_info(
                 print(f"Failed to get player {href} after 3 attempts")
                 with open(failed_file, "a") as f:
                     f.write(f"{href}\n")
+            if success:
+                print(f"Corrected player: {href}")
 
 
 if __name__ == "__main__":
