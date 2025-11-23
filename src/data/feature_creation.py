@@ -47,12 +47,6 @@ def prepare_base_data(player_games, games):
             "season",
             "home_team_id",
             "away_team_id",
-            "home_xg",
-            "home_score",
-            "away_xg",
-            "away_score",
-            "attendance",
-            "referee",
         ]
     ].copy()
     pg = player_games[["player_id", "team_id", "match_id", "fpl_points"]].copy()
@@ -127,12 +121,18 @@ def add_player_info(pg, players):
 
     # Remove duplicate columns if any
     position_dummies = position_dummies.loc[:, ~position_dummies.columns.duplicated()]
+
+    footed_dummies = pd.get_dummies(pg["footed"], prefix="footed")
+
     detailed_position_dummies = detailed_position_dummies.loc[
         :, ~detailed_position_dummies.columns.duplicated()
     ]
 
+    pg = pg.drop(columns=["position", "detailed_position", "footed"])
     # add the positon and detailed position one hots
-    pg = pd.concat([pg, position_dummies, detailed_position_dummies], axis=1)
+    pg = pd.concat(
+        [pg, position_dummies, detailed_position_dummies, footed_dummies], axis=1
+    )
 
     return pg
 
@@ -534,8 +534,7 @@ def create_panel_with_team(pg, player_games, games, max_week=38):
 
             # Add current_week columns
             merged["current_week"] = current_week
-            prediction_week = merged["target_week"]
-            merged["prediction_distance"] = prediction_week - current_week
+            merged["prediction_distance"] = merged["target_week"] - current_week
             panel_rows.append(merged)
 
     cols_to_drop = [
@@ -553,6 +552,22 @@ def create_panel_with_team(pg, player_games, games, max_week=38):
         "last_season_team_season",
         "last_season_opp_team_id",
         "last_season_opp_season",
+        "home_team_id",
+        "away_team_id",
+        "season_start",
+        "last_season_start_y",
+        "team_season",
+        "opp_team_season",
+        "team_goals_for",
+        "team_goals_against",
+        "team_xg_for",
+        "team_xg_against",
+        "team_points",
+        "opp_team_goals_for",
+        "opp_team_goals_against",
+        "opp_team_xg_for",
+        "opp_team_xg_against",
+        "opp_team_points",
     ]
     final_df = pd.concat(panel_rows, ignore_index=True)
     # Only drop columns that actually exist
@@ -725,7 +740,7 @@ def main():
     pg = add_last_season_player_stats(pg, player_season)
     pg = add_last_season_team_stats(pg, team_seasons)
     features = create_panel_with_team(pg, player_games, games)
-    features.to_csv("./data/features/features.csv")
+    features.to_csv("./data/features/features.csv", index=False)
 
 
 if __name__ == "__main__":
