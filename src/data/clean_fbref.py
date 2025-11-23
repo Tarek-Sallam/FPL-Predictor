@@ -115,7 +115,8 @@ for f in info_files:
                     detail_side = ""
 
                 details = [
-                    detail_side + d.strip().upper() for d in detail_pos.split("-")
+                    detail_side + d.strip().upper().replace(")", "")
+                    for d in detail_pos.split("-")
                 ]
             else:
                 details = []
@@ -909,6 +910,7 @@ for f in files:
         start_time = r["start_time"].split(" ")[0]
 
         row = [
+            season,
             match_id,
             home_team_id,
             away_team_id,
@@ -938,6 +940,7 @@ for f in files:
 pd.DataFrame(
     game,
     columns=[
+        "season",
         "match_id",
         "home_team_id",
         "away_team_id",
