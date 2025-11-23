@@ -1,12 +1,14 @@
 import os, pandas as pd
 from datetime import datetime
 from glob import glob
+import warnings
 
 ROOT = "./data/raw"
-OUT = "./data/clean"
+OUT = "./data/dataset"
 
 os.makedirs(OUT, exist_ok=True)
 
+warnings.filterwarnings("ignore", message="DataFrame is highly fragmented.*")
 
 league_map, next_league_id = {}, 1
 team_map, next_team_id = {}, 1
@@ -14,7 +16,7 @@ prem_team_map = {}
 player_map, next_player_id = {}, 1
 match_map, next_match_id = {}, 1
 formation_map = {}
-team_season_set = ()
+team_season_set = set()
 
 leagues = []
 teams = []
@@ -37,9 +39,9 @@ for f in info_files:
     else:
         print(f"Already loaded league: {f}")
 
-pd.DataFrame(
-    leagues, columns=["league_id", "name", "country", "level"]
-).drop_duplicates("league_id").to_csv(f"{OUT}/leagues.csv", index=False)
+pd.DataFrame(leagues, columns=["league_id", "name", "country", "tier"]).drop_duplicates(
+    "league_id"
+).to_csv(f"{OUT}/leagues.csv", index=False)
 print(f"Exported league information to: {OUT}/leagues.csv")
 
 # load team information
@@ -48,18 +50,20 @@ for f in league_stat_files:
     file = os.path.basename(f)
     hash = file.split("_")[0]
     year = file.split("_")[1]
-    league_id = league_map(hash)
+    league_id = league_map[hash]
     df = pd.read_csv(f)
     for _, r in df.iterrows():
         team_name = r["team"]
+        if pd.isna(team_name) or pd.isna(r["team_href"]):
+            continue
         team_hash = r["team_href"].split("/")[5]
         if team_hash not in team_map:
-            team_map[hash] = next_team_id
-            if hash == "9":
-                prem_team_map[team_name] = next_team_id
-
+            team_map[team_hash] = next_team_id
             teams.append([next_team_id, team_name])
             next_team_id += 1
+        if hash == "9":
+            if team_hash not in prem_team_map:
+                prem_team_map[team_name] = team_map[team_hash]
 
 pd.DataFrame(teams, columns=["team_id", "name"]).drop_duplicates("team_id").to_csv(
     f"{OUT}/teams.csv", index=False
@@ -74,18 +78,23 @@ for f in info_files:
     if hash not in player_map:
         df = pd.read_csv(f)
         for _, r in df.iterrows():
-            player_map[hash] = (
-                next_player_id  # name,position,footed,height_cm,weight_kg,dob,birth_place,national_team
-            )
+            player_map[hash] = next_player_id
             if "footed" not in r:
                 r["footed"] = ""
             if "weight_kg" not in r:
                 r["weight_kg"] = 0
+            if "height_cm" not in r:
+                r["height_cm"] = 0
 
-            date_obj = datetime.strptime(r["dob"], "%B %d, %Y")
-            day = date_obj.day
-            month = date_obj.month
-            year = date_obj.year
+            if "dob" in r:
+                date_obj = datetime.strptime(r["dob"], "%B %d, %Y")
+                day = date_obj.day
+                month = date_obj.month
+                year = date_obj.year
+            else:
+                day = 0
+                month = 0
+                year = 0
 
             position_str = r["position"]
             if "(" in position_str:
@@ -98,7 +107,8 @@ for f in info_files:
             if detail_part:
                 if "right" in detail_part or "left" in detail_part:
                     detail_pos, detail_side = detail_part.split(",", 1)
-                    detail_side.strip()
+                    detail_side = detail_side.strip()
+                    detail_pos = detail_pos.strip()
                     detail_side = detail_side[0].upper()
                 else:
                     detail_pos = detail_part
@@ -124,7 +134,7 @@ for f in info_files:
                     year,
                 ]
             )
-            next_league_id += 1
+            next_player_id += 1
     else:
         print(f"Already loaded player: {f}")
 
@@ -315,7 +325,7 @@ for f in info_files:
     hash = file.split("_")[0]
     season = file.split("_")[1]
     if hash in league_map:
-        league_id = league_map(hash)
+        league_id = league_map[hash]
         df = pd.read_csv(f)
         for col_info in league_season_cols:
             col = col_info["col_name"]
@@ -325,6 +335,8 @@ for f in info_files:
                 df[col] = default
 
         for _, r in df.iterrows():
+            if pd.isna(r["team_href"]):
+                continue
             team_hash = r["team_href"].split("/")[5]
             team_id = team_map[team_hash]
             row = [team_id, league_id, season]
@@ -347,12 +359,25 @@ for f in info_files:
                 row.append(val)
 
             if "top_team_scorers_href" in r:
-                top_scorer_hash = r["top_team_scorers_href"].split("/")[5]
-                top_scorer_id = player_map(top_scorer_hash)
+                if not pd.isna(r["top_team_scorers_href"]):
+                    top_scorer_hash = r["top_team_scorers_href"].split("/")[5]
+                    if top_scorer_hash in player_map:
+                        top_scorer_id = player_map[top_scorer_hash]
+                    else:
+                        top_scorer_id = 0
+                else:
+                    top_scorer_id = 0
             else:
                 top_scorer_id = 0
             if "top_keeper_href" in r:
-                top_keeper_hash = r["top_keeper_href"].split("/")[5]
+                if not pd.isna(r["top_keeper_href"]):
+                    top_keeper_hash = r["top_keeper_href"].split("/")[5]
+                    if top_keeper_hash in player_map:
+                        top_keeper_id = player_map[top_keeper_hash]
+                    else:
+                        top_keeper_id = 0
+                else:
+                    top_keeper_id = 0
             else:
                 top_keeper_id = 0
 
@@ -552,7 +577,7 @@ player_season_cols = [
 for f in info_files:
     hash = os.path.basename(f).split("_")[0]
     if hash in player_map:
-        player_id = player_map(hash)
+        player_id = player_map[hash]
         df = pd.read_csv(f)
         for col_info in player_season_cols:
             col = col_info["col_name"]
@@ -563,7 +588,11 @@ for f in info_files:
 
         for _, r in df.iterrows():
             season = r["season"]
+            if int(season.split("-")[0]) < 2017 or int(season.split("-")[0]) > 2024:
+                continue
             team_hash = r["team_href"].split("/")[5]
+            if team_hash not in team_map:
+                continue
             team_id = team_map[team_hash]
             if (team_id, season) in team_season_set:
                 row = [player_id, team_id, season]
@@ -582,28 +611,61 @@ for f in info_files:
                         else:
                             val = str(val)
                     row.append(val)
-                weekly_wages = row["weekly_wages"]
-                if weekly_wages:
-                    cleaned = weekly_wages.replace("(", " ").replace(")", " ")
-                    parts = cleaned.split()
-                    for part in parts:
-                        if "£" in part:
-                            weekly_wages = int(part.replace("£", "").replace(",", ""))
-                            break
-                        else:
-                            weekly_wages = 0
+                if "weekly_wages" in r:
+                    weekly_wages = r["weekly_wages"]
+                    if not pd.isna(weekly_wages) and weekly_wages:
+                        cleaned = weekly_wages.replace("(", " ").replace(")", " ")
+                        parts = cleaned.split()
+
+                        for i in range(len(parts)):
+                            if "£" in parts[i] and len(parts[i]) == 1:
+                                if (
+                                    parts[i + 1] == "€"
+                                    or parts[i + 1] == "$"
+                                    or parts[i + 1].replace(",", "").strip() == ""
+                                ):
+                                    weekly_wages = 0
+                                else:
+                                    weekly_wages = int(
+                                        parts[i + 1].replace(",", "").strip()
+                                    )
+                                break
+                            elif "£" in parts[i] and len(parts[i]) > 1:
+                                weekly_wages = int(
+                                    parts[i].replace("£", "").replace(",", "").strip()
+                                )
+                            else:
+                                weekly_wages = 0
+                    else:
+                        weekly_wages = 0
                 else:
                     weekly_wages = 0
-                yearly_wages = row["annual_wages"]
-                if yearly_wages:
-                    cleaned = yearly_wages.replace("(", " ").replace(")", " ")
-                    parts = cleaned.split()
-                    for part in parts:
-                        if "£" in part:
-                            yearly_wages = int(part.replace("£", "").replace(",", ""))
-                            break
-                        else:
-                            yearly_wages = 0
+                if "annual_wages" in r:
+                    yearly_wages = r["annual_wages"]
+                    if not pd.isna(yearly_wages) and weekly_wages:
+                        cleaned = yearly_wages.replace("(", " ").replace(")", " ")
+                        parts = cleaned.split()
+                        for i in range(len(parts)):
+                            if "£" in parts[i].strip() and len(parts[i].strip()) == 1:
+                                if (
+                                    parts[i + 1] == "€"
+                                    or parts[i + 1] == "$"
+                                    or parts[i + 1].replace(",", "").strip() == ""
+                                ):
+                                    yearly_wages = 0
+                                else:
+                                    yearly_wages = int(
+                                        parts[i + 1].replace(",", "").strip()
+                                    )
+                                break
+                            elif "£" in parts[i] and len(parts[i]) > 1:
+                                yearly_wages = int(
+                                    parts[i].replace("£", "").replace(",", "").strip()
+                                )
+                            else:
+                                yearly_wages = 0
+                    else:
+                        yearly_wages = 0
                 else:
                     yearly_wages = 0
                 row.append(weekly_wages)
@@ -755,15 +817,15 @@ for year in range(2017, 2025):
         for f in matches:
             df = pd.read_csv(f)
             teams = set(df["team"].to_list())
-            match_map[(year, week, teams)] = next_match_id
-            match_id = next_match_id
-            next_match_id += 1
             team_1 = teams.pop()
             team_2 = teams.pop()
-            formation_1 = df[df["team"] == team_1].head(1)[0]["formation"]
-            formation_2 = df[df["team"] == team_2].head(1)[0]["formation"]
-            formation_map[(year, week, team_1)] = formation_1
-            formation_map[(year, week, team_2)] = formation_2
+            match_map[(f"{year}-{year+1}", str(week), (team_1, team_2))] = next_match_id
+            match_id = next_match_id
+            next_match_id += 1
+            formation_1 = df[df["team"] == team_1].head(1).iloc[0]["formation"]
+            formation_2 = df[df["team"] == team_2].head(1).iloc[0]["formation"]
+            formation_map[(f"{year}-{year+1}", str(week), team_1)] = formation_1
+            formation_map[(f"{year}-{year+1}", str(week), team_2)] = formation_2
 
             for col_info in player_game_cols:
                 col = col_info["col_name"]
@@ -778,16 +840,18 @@ for year in range(2017, 2025):
                 player_id = player_map[player_hash]
                 row = [player_id, team_id, match_id]
 
-                for col_info in league_season_cols:
+                for col_info in player_game_cols:
                     col = col_info["col_name"]
                     default = col_info["col_default"]
-
                     val = r[col]
                     if pd.isna(val):
                         val = default
                     else:
                         if isinstance(default, int):
-                            val = int(pd.to_numeric(val, errors="coerce") or 0)
+                            val_numeric = pd.to_numeric(val, errors="coerce")
+                            if pd.isna(val_numeric):
+                                val_numeric = 0
+                            val = int(val_numeric)
                         elif isinstance(default, float):
                             val = float(pd.to_numeric(val, errors="coerce") or 0.0)
                         else:
@@ -814,7 +878,6 @@ game_cols = [
     {"col_name": "venue", "col_default": ""},
     {"col_name": "referee", "col_default": ""},
 ]
-
 # load premier league game information
 files = glob(f"{ROOT}/season_matches/*.csv")
 
@@ -834,12 +897,15 @@ for f in files:
     for _, r in df.iterrows():
         home_team = r["home_team"]
         away_team = r["away_team"]
-        home_team_id = prem_team_map(home_team)
-        away_team_id = prem_team_map(away_team)
+        home_team_id = prem_team_map[home_team]
+        away_team_id = prem_team_map[away_team]
         week = r["gameweek"]
-        match_id = match_map((season, str(week), set(home_team, away_team)))
-        home_team_formation = formation_map((season, str(week), home_team))
-        away_team_formation = formation_map((season, str(week), away_team))
+        if (season, str(week), (home_team, away_team)) in match_map:
+            match_id = match_map[(season, str(week), (home_team, away_team))]
+        else:
+            match_id = match_map[(season, str(week), (away_team, home_team))]
+        home_team_formation = formation_map[(season, str(week), home_team)]
+        away_team_formation = formation_map[(season, str(week), away_team)]
         start_time = r["start_time"].split(" ")[0]
 
         row = [
