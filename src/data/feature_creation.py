@@ -84,41 +84,28 @@ def add_player_info(pg, players):
     # merge on the player id
     pg = pg.merge(players_info, on="player_id", how="left")
 
-    # create one hot vectors for position and detail_position
-    position_clean = pg["position"].apply(
-        lambda x: (
-            ",".join(x)
-            if isinstance(x, (list, tuple))
-            else str(x)
+    def clean_list_string(x):
+        if isinstance(x, (list, tuple)):
+            return ",".join(map(str, x))
+        return (
+            str(x)
             .replace("[", "")
             .replace("]", "")
             .replace("'", "")
             .replace('"', "")
+            .replace(" ", "")  # <── removes all spaces
         )
-    )
-    detailed_position_clean = pg["detailed_position"].apply(
-        lambda x: (
-            ",".join(x)
-            if isinstance(x, (list, tuple))
-            else str(x)
-            .replace("[", "")
-            .replace("]", "")
-            .replace("'", "")
-            .replace('"', "")
-        )
-    )
 
-    # One-hot encode
+    position_clean = pg["position"].apply(clean_list_string)
+    detailed_position_clean = pg["detailed_position"].apply(clean_list_string)
+
     position_dummies = position_clean.str.get_dummies(sep=",")
-    position_dummies.columns = [
-        f"pos_{col.strip()}" for col in position_dummies.columns
-    ]
+    position_dummies.columns = [f"pos_{col}" for col in position_dummies.columns]
 
     detailed_position_dummies = detailed_position_clean.str.get_dummies(sep=",")
     detailed_position_dummies.columns = [
-        f"pos_detailed_{col.strip()}" for col in detailed_position_dummies.columns
+        f"pos_detailed_{col}" for col in detailed_position_dummies.columns
     ]
-
     # Remove duplicate columns if any
     position_dummies = position_dummies.loc[:, ~position_dummies.columns.duplicated()]
 
@@ -449,7 +436,7 @@ def compute_team_features_at_week(games, current_week):
         "xg_against_cum"
     ] / team_games.groupby(["team_id", "season"]).cumcount().add(1)
 
-    # Rolling per-game metrics (optional: rolling 3,5,10)
+    # Rolling per-game metrics
     for w in [3, 5, 10]:
         team_games[f"goals_for_per_game_roll_{w}"] = (
             team_games.groupby(["team_id", "season"])["goals_for"]
