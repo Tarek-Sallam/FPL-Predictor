@@ -1,3 +1,7 @@
+## This script calls the Premier League FPL API to randomly sample managers and get their average weekly points
+## The average weekly points are from data from this season, however given that we calculate labels for our training, validation and test years, using the current fpl rules
+## we can still compare our model's performance to these stats.
+
 import requests
 import pandas as pd
 import random

@@ -1,3 +1,6 @@
+# This script uses optuna + xgboost to find the
+# optimal hyperparameters with optuna hyperparam tuning
+
 import pandas as pd
 import numpy as np
 import xgboost as xgb
@@ -9,7 +12,7 @@ from datetime import datetime
 import os
 
 ROOT = "./data/features"
-ARTIFACTS_DIR = "./artifacts"
+ARTIFACTS_DIR = "./data/artifacts"
 
 
 def load_features():
@@ -83,14 +86,12 @@ def evaluate_model(model, X, y, dataset_name=""):
 
 
 def objective(trial, X_train, y_train, X_val, y_val):
-    # Define hyperparameter search space
     params = {
         "objective": "reg:squarederror",
         "tree_method": "hist",
         "random_state": 42,
         "n_jobs": -1,
-        "early_stopping_rounds": 20,  # Move it here
-        # Hyperparameters to tune
+        "early_stopping_rounds": 20,
         "max_depth": trial.suggest_int("max_depth", 3, 12),
         "learning_rate": trial.suggest_float("learning_rate", 0.01, 0.3, log=True),
         "n_estimators": trial.suggest_int("n_estimators", 100, 500),
@@ -110,7 +111,6 @@ def objective(trial, X_train, y_train, X_val, y_val):
     y_pred = model.predict(X_val)
     rmse = np.sqrt(mean_squared_error(y_val, y_pred))
 
-    # Log additional metrics as trial user attributes
     mae = mean_absolute_error(y_val, y_pred)
     r2 = r2_score(y_val, y_pred)
     trial.set_user_attr("mae", mae)
@@ -221,27 +221,13 @@ def main():
         history_path = os.path.join(ARTIFACTS_DIR, "optimization_history.csv")
         optimization_history.to_csv(history_path, index=False)
         mlflow.log_artifact(history_path)
-
-        # Log feature importance
-        feature_importance = pd.DataFrame(
-            {"feature": X_train.columns, "importance": best_model.feature_importances_}
-        ).sort_values("importance", ascending=False)
-
-        print("\nTop 20 Most Important Features:")
-        print(feature_importance.head(20))
-
-        feature_importance_path = os.path.join(ARTIFACTS_DIR, "feature_importance.csv")
-        feature_importance.to_csv(feature_importance_path, index=False)
-        mlflow.log_artifact(feature_importance_path)
-
-        # Log the model
         mlflow.xgboost.log_model(best_model, "model")
 
-        print(f"\nBest model saved!")
-        print(f"\nView results:")
-        print(f"  MLflow UI: run `mlflow ui` then go to http://localhost:5000")
+        print(f"Best model saved!")
+        print(f"View results:")
+        print(f"MLflow UI: run `mlflow ui` then go to http://localhost:5000")
         print(
-            f"  Optuna UI: run `optuna-dashboard sqlite:///optuna_study.db` then go tohttp://localhost:8080"
+            f"Optuna UI: run `optuna-dashboard sqlite:///optuna_study.db` then go tohttp://localhost:8080"
         )
 
 

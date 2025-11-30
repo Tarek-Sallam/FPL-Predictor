@@ -1,3 +1,5 @@
+## This script creates the features for the point prediction model
+
 import pandas as pd
 import numpy as np
 import warnings
@@ -76,6 +78,7 @@ def prepare_base_data(player_games, games):
 
 
 # add the player information to the player in target game features
+# adds info such as, position, detailed_position (both one hots), footed, height and weight
 def add_player_info(pg, players):
     players_info = players[
         ["player_id", "position", "detailed_position", "footed", "height", "weight"]
@@ -93,7 +96,7 @@ def add_player_info(pg, players):
             .replace("]", "")
             .replace("'", "")
             .replace('"', "")
-            .replace(" ", "")  # <── removes all spaces
+            .replace(" ", "")
         )
 
     position_clean = pg["position"].apply(clean_list_string)
@@ -106,6 +109,7 @@ def add_player_info(pg, players):
     detailed_position_dummies.columns = [
         f"pos_detailed_{col}" for col in detailed_position_dummies.columns
     ]
+
     # Remove duplicate columns if any
     position_dummies = position_dummies.loc[:, ~position_dummies.columns.duplicated()]
 
@@ -116,6 +120,7 @@ def add_player_info(pg, players):
     ]
 
     pg = pg.drop(columns=["position", "detailed_position", "footed"])
+
     # add the positon and detailed position one hots
     pg = pd.concat(
         [pg, position_dummies, detailed_position_dummies, footed_dummies], axis=1
@@ -272,7 +277,7 @@ def add_last_season_team_stats(pg, team_seasons):
     return pg
 
 
-# rolling features only for weeks up to current_week
+# rolling features only for weeks up to current_week (last 3, 5, 10), cumulative and average stats
 def compute_rolling_features_at_week(player_games, games, current_week):
     player_roll_cols = [
         "minutes",
@@ -320,7 +325,7 @@ def compute_rolling_features_at_week(player_games, games, current_week):
                 .reset_index(level=[0, 1], drop=True)
             )
 
-    # calculate the cummulative metrics and average metrics (overall)
+    # calculate the cummulative metrics and average metrics
     for c in player_roll_cols:
         pg_filtered[f"{c}_cum"] = pg_filtered.groupby(["player_id", "season"])[
             c
@@ -347,12 +352,11 @@ def compute_rolling_features_at_week(player_games, games, current_week):
     return latest_features
 
 
-# rolling and cumulative features for weeks up to current week
+# rolling features only for weeks up to current_week (last 3, 5, 10), cumulative and average stats
+# specifically for current team and opposition team stats
 def compute_team_features_at_week(games, current_week):
-    # Filter only games up to the current week
     games_filtered = games[games["week"] <= current_week].copy()
 
-    # Compute points for each team per game
     games_filtered["home_points"] = 3 * (
         games_filtered["home_score"] > games_filtered["away_score"]
     ) + 1 * (games_filtered["home_score"] == games_filtered["away_score"])
@@ -394,7 +398,7 @@ def compute_team_features_at_week(games, current_week):
     ]
 
     away_df = games_filtered[away_cols].copy()
-    away_df.columns = home_df.columns  # same names for concatenation
+    away_df.columns = home_df.columns
 
     team_games = pd.concat([home_df, away_df], ignore_index=True).sort_values(
         ["team_id", "season", "week"]
@@ -402,7 +406,6 @@ def compute_team_features_at_week(games, current_week):
 
     team_metrics = ["points", "goals_for", "goals_against", "xg_for", "xg_against"]
 
-    # Compute cumulative and mean metrics
     for c in team_metrics:
         team_games[f"{c}_cum"] = team_games.groupby(["team_id", "season"])[c].cumsum()
         team_games[f"{c}_mean"] = (
@@ -422,7 +425,6 @@ def compute_team_features_at_week(games, current_week):
                 .reset_index(level=[0, 1], drop=True)
             )
 
-    # Compute per-game metrics
     team_games["goals_for_per_game"] = team_games["goals_for_cum"] / team_games.groupby(
         ["team_id", "season"]
     ).cumcount().add(1)
@@ -474,6 +476,7 @@ def compute_team_features_at_week(games, current_week):
     return latest_features
 
 
+# constructs the feature vector
 def create_panel_with_team(pg, player_games, games, max_week=38):
     panel_rows = []
 
@@ -563,6 +566,7 @@ def create_panel_with_team(pg, player_games, games, max_week=38):
     return final_df
 
 
+# calculates the label (actual outputted fpl points)
 def calculate_fpl_points(row, position):
     points = 0
 
@@ -644,6 +648,7 @@ def calculate_fpl_points(row, position):
     return points
 
 
+# adds the fpl points, based on position to the feature vector
 def add_fpl_points(player_games, players, games):
     pg = player_games.drop("position", axis=1)
     pg = pg.merge(players[["player_id", "position"]], on="player_id", how="left")
@@ -716,6 +721,7 @@ def add_fpl_points(player_games, players, games):
     )
 
 
+## calls functions sequentially to construct feature dataset, and outputs to features.csv
 def main():
     print("Loading data...")
     games, player_games, player_season, team_seasons, players = load_data()

@@ -1,3 +1,13 @@
+##
+## This file scrapes raw data from fbref.com
+## There are various utlitity functions to scrape the data, and alot of tedious code
+## It gets player information and stats from 2017-18 season through 2024-2025 season
+## It gets team information from the 2017-18 season through 2024-2025 season
+##      for any team that any play who player who played on a prem team during those years, played for
+## Turns out due to players transferring from and to various clubs across europe and the world, there are several
+##      leagues and teams that get scraped from across the world
+##
+
 import pandas as pd
 import time
 import os

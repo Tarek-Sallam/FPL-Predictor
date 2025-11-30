@@ -1,3 +1,13 @@
+## This function goes through the raw fbref data and cleans it into a queryable dataset.
+## The resulting tables are as follows:
+##      games.csv: granularity is (match_id). Has information about each premier league match from 2017-18 to 2024-2025
+##      leagues.csv: granularity is (league_id). Has the league name country and tier for each league for a which a premier league player played in between 2017-2018 and 2024-2025
+##      player_games.csv: granularity is (player_id, match_id). Contains game level player stats from 2017-2018 to 2024-2025
+##      player_seasons.csv: granularity is (player_id, team_id). Contains yearly player stats from 2017-2018 to 2024-2025
+##      players.csv: granularity is (player_id). Contains information about player such as name, position and nationality.
+##      team_seasons.csv: granularity is (team_id, season). Contains yearly team stats.
+##      teams.csv: granularity is (team_id). Contains a mapping from team_id to team name.
+
 import os, pandas as pd
 from datetime import datetime
 from glob import glob
