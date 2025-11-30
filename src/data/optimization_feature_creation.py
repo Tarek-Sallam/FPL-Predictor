@@ -161,4 +161,13 @@ merged_clean = merged.drop(columns=cols_to_drop)
 merged_clean = merged_clean[merged_clean["value"].notna()]
 merged_clean["value"] = merged_clean["value"]
 
-merged_clean.to_csv(OUTPUT_DIR, index=False)
+static_cols = ["player_id", "name", "position", "team_id", "value", "season"]
+week_cols = ["fpl_points", "fpl_points_pred"]
+merged_clean["week"] = merged_clean["target_week"]
+merged_pivot = merged_clean.pivot_table(
+    index=static_cols, columns="week", values=week_cols
+)
+merged_pivot.columns = [f"week_{week}_{val}" for val, week in merged_pivot.columns]
+merged_pivot = merged_pivot.reset_index()
+merged_pivot = merged_pivot.fillna(0)
+merged_pivot.to_csv(OUTPUT_DIR, index=False)
