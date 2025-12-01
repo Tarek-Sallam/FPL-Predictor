@@ -13,7 +13,7 @@ print("Loaded best params:\n", best_params)
 players = pd.read_csv("./data/dataset/players.csv")
 all_predictions = []
 
-for year in range(2019, 2023):
+for year in range(2019, 2024):
     print(f"\nTraining for year {year}...")
 
     train = df[df["season"].str.split("-").str[0].astype(int) < year]
@@ -71,10 +71,10 @@ for year in range(2019, 2023):
     ].copy()
     df_year["fpl_points"] = y_val.values
     df_year["fpl_points_pred"] = y_pred
-    model.save_model(f"./fin_models/prediction_model_{year}")
+    model.save_model(f"./fin_models/prediction_model_{year}.bin")
     all_predictions.append(df_year)
 
 df_out = pd.concat(all_predictions, ignore_index=True)
 
-df_out.to_csv("../data/predictions/predictions.csv", index=False)
+df_out.to_csv("./data/predictions/predictions.csv", index=False)
 print(f"\nPredictions saved! Total rows: {len(df_out)}")
