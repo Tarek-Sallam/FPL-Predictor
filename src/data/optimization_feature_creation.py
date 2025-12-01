@@ -65,7 +65,6 @@ pred_df = pred_df.merge(
     on="player_id",
     how="left",
 )
-pred_df = pred_df[pred_df["current_week"] == 1]
 pred_df["name"] = pred_df["name"].apply(fix_unicode)
 price_df["name"] = price_df["name"].apply(fix_unicode)
 
@@ -161,7 +160,15 @@ merged_clean = merged.drop(columns=cols_to_drop)
 merged_clean = merged_clean[merged_clean["value"].notna()]
 merged_clean["value"] = merged_clean["value"]
 
-static_cols = ["player_id", "name", "position", "team_id", "value", "season"]
+static_cols = [
+    "player_id",
+    "name",
+    "position",
+    "team_id",
+    "value",
+    "season",
+    "current_week",
+]
 week_cols = ["fpl_points", "fpl_points_pred"]
 merged_clean["week"] = merged_clean["target_week"]
 merged_pivot = merged_clean.pivot_table(
