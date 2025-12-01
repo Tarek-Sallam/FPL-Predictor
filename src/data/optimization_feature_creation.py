@@ -1,10 +1,19 @@
+import glob
+import os
 import pandas as pd
 import unicodedata
 
-PRICE_DIR = "./data/prices/prices_2024.csv"
-PRED_DIR = "./data/predictions/predictions.csv"
-PLAYER_DIR = "./data/dataset/players.csv"
-OUTPUT_DIR = "./data/optim_features/features.csv"
+PRICE_GLOB = "./data/prices/prices_*.csv"
+PRED_PATH = "./data/predictions/predictions.csv"
+PLAYER_PATH = "./data/dataset/players.csv"
+OUTPUT_PATH = "./data/optim_features/features.csv"
+
+NAME_MAPPINGS = {
+    "Carlos Henrique Casimiro": "Casemiro",
+    "Jorge Luiz Frello Filho": "Jorginho",
+    "Diogo Dalot Teixeira": "Diogo Dalot",
+    "Diogo Teixeira da Silva": "Diogo Jota",
+}
 
 
 def fix_unicode(s):
@@ -24,14 +33,16 @@ def normalize_token(token):
 
 
 def extract_tokens(name):
-    return [normalize_token(t) for t in name.split() if t]
+    return [normalize_token(t) for t in str(name).split() if t]
 
 
-def build_merge_keys(df):
-    df["tokens"] = df["name"].apply(extract_tokens)
+def build_merge_keys(df, name_col="name"):
+    df = df.copy()
+    df["tokens"] = df[name_col].apply(extract_tokens)
 
-    # Multi-pass keys
-    df["full"] = df["name"].apply(lambda x: x.lower().replace("-", "").replace(" ", ""))
+    df["full"] = df[name_col].apply(
+        lambda x: str(x).lower().replace("-", "").replace(" ", "")
+    )
     df["first_last"] = df["tokens"].apply(
         lambda t: "".join(t[0] + t[-1]) if len(t) >= 2 else "".join(t)
     )
@@ -55,33 +66,44 @@ def build_merge_keys(df):
     return df
 
 
-price_df = pd.read_csv(PRICE_DIR)
-pred_df = pd.read_csv(PRED_DIR)
-players_df = pd.read_csv(PLAYER_DIR)
+def extract_season_from_filename(path):
+    filename = os.path.basename(path)
+    parts = filename.replace(".", "_").split("_")
+    for p in parts:
+        if len(p) == 4 and p.isdigit():
+            return int(p)
+    return None
 
-# Merge player names
+
+print("Loading predictions and player metadata...")
+pred_df = pd.read_csv(PRED_PATH)
+players_df = pd.read_csv(PLAYER_PATH)
 pred_df = pred_df.merge(
     players_df[["player_id", "name"]],
     on="player_id",
     how="left",
 )
+
 pred_df["name"] = pred_df["name"].apply(fix_unicode)
-price_df["name"] = price_df["name"].apply(fix_unicode)
 
-name_mappings = {
-    "Carlos Henrique Casimiro": "Casemiro",
-    "Jorge Luiz Frello Filho": "Jorginho",
-    "Diogo Dalot Teixeira": "Diogo Dalot",
-    "Diogo Teixeira da Silva": "Diogo Jota",
-}
+print("Discovering price files with glob:", PRICE_GLOB)
+price_files = sorted(glob.glob(PRICE_GLOB))
+price_dfs = []
+for path in price_files:
+    print("Loading:", path)
+    df = pd.read_csv(path)
+    season = extract_season_from_filename(path)
+    df["season"] = f"{season}-{season+1}"
+    df["name"] = df["name"].apply(fix_unicode)
+    df["name"] = df["name"].replace(NAME_MAPPINGS)
+    price_dfs.append(df)
 
-price_df["name"] = price_df["name"].replace(name_mappings)
-pred_df = build_merge_keys(pred_df)
-price_df = build_merge_keys(price_df)
-merged = pred_df.copy()
-merged["value"] = None
-merged["position"] = None
-merged["matched_by"] = None
+all_prices = pd.concat(price_dfs, ignore_index=True, sort=False)
+print("Total price rows loaded:", len(all_prices))
+
+print("Building merge keys for predictions and prices...")
+pred_df = build_merge_keys(pred_df, name_col="name")
+all_prices = build_merge_keys(all_prices, name_col="name")
 
 merge_passes = [
     ("full", "full"),
@@ -97,50 +119,85 @@ merge_passes = [
     ("last", "first"),
 ]
 
-remaining_price = price_df.copy()
+merged = pred_df.copy().reset_index(drop=True)
+merged["price"] = pd.NA
+merged["position_price"] = pd.NA  # position from price file (if available)
+merged["matched_by"] = pd.NA
+remaining_price = all_prices.copy()
 
 for key1, key2 in merge_passes:
-    missing = merged["value"].isna()
-    if missing.sum() == 0:
+    missing_mask = merged["price"].isna()
+    missing_count = missing_mask.sum()
+    print(f"Pass {key1} vs {key2} — remaining to match: {missing_count}")
+    if missing_count == 0:
         break
 
-    price_map = remaining_price.drop_duplicates(subset=[key2]).set_index(key2)[
-        ["value", "position"]
+    price_map_df = remaining_price.drop_duplicates(
+        subset=[key2, "season", "game_week"]
+    ).set_index([key2, "season", "game_week"])[["price", "position"]]
+
+    idx_missing = merged.loc[missing_mask].index
+    lookups = []
+    for i in idx_missing:
+        key_val = merged.at[i, key1]
+        season = int(merged.at[i, "season"]) if "season" in merged.columns else None
+        week = int(merged.at[i, "target_week"])
+        lookups.append((key_val, season, week))
+
+    fetched_prices = []
+    fetched_positions = []
+    fetched_matched = []
+    for tup in lookups:
+        try:
+            res = price_map_df.loc[tup]
+            if isinstance(res, pd.DataFrame):
+                res = res.iloc[0]
+            price_val = res["price"]
+            pos_val = res.get("position", pd.NA)
+            fetched_prices.append(price_val)
+            fetched_positions.append(pos_val)
+            fetched_matched.append(True)
+        except KeyError:
+            fetched_prices.append(pd.NA)
+            fetched_positions.append(pd.NA)
+            fetched_matched.append(False)
+
+    for k_idx, df_idx in enumerate(idx_missing):
+        if fetched_matched[k_idx]:
+            merged.at[df_idx, "price"] = fetched_prices[k_idx]
+            merged.at[df_idx, "position_price"] = fetched_positions[k_idx]
+            merged.at[df_idx, "matched_by"] = f"{key1}_{key2}"
+    matched_rows = merged.loc[
+        merged["matched_by"].notna() & merged["matched_by"].str.startswith(key1 + "_"),
+        :,
     ]
-    matched_keys = merged.loc[missing, key1]
-    matched_data = matched_keys.map(
-        lambda k: (
-            price_map.loc[k]
-            if k in price_map.index
-            else pd.Series({"value": None, "position": None})
+    if not matched_rows.empty:
+        matched_keys_to_remove = matched_rows[key1].dropna().unique().tolist()
+        to_remove_mask = remaining_price.apply(
+            lambda r: (r[key2] in matched_keys_to_remove)
+            and (r["season"] in matched_rows["season"].unique())
+            and (r["game_week"] in matched_rows["target_week"].unique()),
+            axis=1,
         )
+        remaining_price = remaining_price[~to_remove_mask]
+
+
+print("\n=== PRICE NAMES NOT USED (price > 5) ===")
+try:
+    print(
+        remaining_price[remaining_price["price"] > 5][["name", "price"]]
+        .drop_duplicates()
+        .to_string(index=False)
     )
+except Exception:
+    print("No high-price leftovers or 'price' column missing.")
 
-    matched_values = matched_data.apply(lambda x: x["value"])
-    matched_positions = matched_data.apply(lambda x: x["position"])
-    matched_mask = matched_values.notna()
-
-    merged.loc[missing[missing].index[matched_mask], "value"] = matched_values[
-        matched_mask
-    ]
-    merged.loc[missing[missing].index[matched_mask], "position"] = matched_positions[
-        matched_mask
-    ]
-    merged.loc[missing[missing].index[matched_mask], "matched_by"] = key1 + "_" + key2
-
-    matched_keys_to_remove = merged.loc[missing[missing].index[matched_mask], key1]
-    remaining_price = remaining_price[
-        ~remaining_price[key2].isin(matched_keys_to_remove)
-    ]
-
-### All these players either come or leave after week 1 so we don't consider them
-print("\n=== PRICE NAMES NOT USED (value>2) ===")
-print(remaining_price[remaining_price["value"] > 5][["name", "value"]])
-
-final_unmatched = merged[merged["value"].isna()]
-final_unmatched = final_unmatched.drop_duplicates(subset="player_id")
+final_unmatched = merged[merged["price"].isna()].drop_duplicates(subset="player_id")
 print("\n=== UNMATCHED PREDICTED PLAYERS ===")
-print(final_unmatched[["player_id", "name"]])
+if "player_id" in final_unmatched.columns:
+    print(final_unmatched[["player_id", "name"]].to_string(index=False))
+else:
+    print(final_unmatched[["name"]].to_string(index=False))
 
 cols_to_drop = [
     "tokens",
@@ -154,27 +211,57 @@ cols_to_drop = [
     "last",
     "first",
     "matched_by",
+    "position_price",
 ]
+for c in cols_to_drop:
+    if c in merged.columns:
+        merged = merged.drop(columns=[c])
 
-merged_clean = merged.drop(columns=cols_to_drop)
-merged_clean = merged_clean[merged_clean["value"].notna()]
-merged_clean["value"] = merged_clean["value"]
+merged_clean = merged[merged["price"].notna()].copy()
 
 static_cols = [
     "player_id",
     "name",
     "position",
     "team_id",
-    "value",
     "season",
-    "current_week",
+    "current_week" if "current_week" in merged_clean.columns else "target_week",
 ]
-week_cols = ["fpl_points", "fpl_points_pred"]
-merged_clean["week"] = merged_clean["target_week"]
+
+static_cols = [c for c in static_cols if c in merged_clean.columns]
+
+value_columns = []
+for expected in ["fpl_points", "fpl_points_pred"]:
+    if expected in merged_clean.columns:
+        value_columns.append(expected)
+    else:
+        merged_clean[expected] = 0
+        value_columns.append(expected)
+
+merged_clean["price"] = merged_clean["price"].astype(float)
+value_columns.append("price")
+
+merged_clean["week"] = merged_clean["target_week"].astype(int)
+
+print("Pivoting merged table into wide format...")
 merged_pivot = merged_clean.pivot_table(
-    index=static_cols, columns="week", values=week_cols
+    index=static_cols,
+    columns="week",
+    values=value_columns,
+    aggfunc="first",
+    fill_value=0,
 )
-merged_pivot.columns = [f"week_{week}_{val}" for val, week in merged_pivot.columns]
+
+if isinstance(merged_pivot.columns, pd.MultiIndex):
+    merged_pivot.columns = [
+        f"week_{week}_{metric}" for metric, week in merged_pivot.columns
+    ]
+else:
+    merged_pivot.columns = [f"week_{col}" for col in merged_pivot.columns]
+
 merged_pivot = merged_pivot.reset_index()
 merged_pivot = merged_pivot.fillna(0)
-merged_pivot.to_csv(OUTPUT_DIR, index=False)
+
+os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+merged_pivot.to_csv(OUTPUT_PATH, index=False)
+print("Saved pivoted features to:", OUTPUT_PATH)
