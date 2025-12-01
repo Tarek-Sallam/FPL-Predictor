@@ -2,15 +2,15 @@ import pandas as pd
 import optuna
 import xgboost as xgb
 
-df = pd.read_csv("../data/features/features.csv")
+df = pd.read_csv("./data/features/features.csv")
 cols_to_drop = ["player_id", "team_id", "match_id", "opponent_team_id", "season"]
-db_path = "../optuna_study.db"
+db_path = "./optuna_study.db"
 storage = f"sqlite:///{db_path}"
 study_name = "xgboost_fpl_prediction"
 study = optuna.load_study(study_name=study_name, storage=storage)
 best_params = study.best_trial.params
 print("Loaded best params:\n", best_params)
-
+players = pd.read_csv("./data/dataset/players.csv")
 all_predictions = []
 
 for year in range(2019, 2023):
@@ -28,15 +28,37 @@ for year in range(2019, 2023):
     xgb_params.setdefault("objective", "reg:squarederror")
     xgb_params.setdefault("eval_metric", "rmse")
 
-    # The early stopping value 420 comes from validating using 2023 data for training from 2018-2022 season
     model = xgb.XGBRegressor(
-        **xgb_params, tree_method="auto", early_stopping_rounds=None, n_estimators=420
+        **xgb_params,
+        tree_method="auto",
+        early_stopping_rounds=None,
     )
 
     model.fit(X_train, y_train, verbose=True)
 
     y_pred = model.predict(X_val)
-    df_year = val[
+    df_val = val.copy()
+    df_val["fpl_points_pred"] = y_pred
+
+    df_val = df_val.merge(
+        players[["player_id", "position"]], on=["player_id"], how="left"
+    )
+
+    def getpos(pos):
+        if pd.isna(pos):
+            return "FWD"
+        pos_str = str(pos).upper()
+        if "GK" in pos_str:
+            return "GK"
+        elif any(x in pos_str for x in ["DF", "DEF", "CB", "LB", "RB", "WB"]):
+            return "DEF"
+        elif any(x in pos_str for x in ["FW", "FWD"]):
+            return "FWD"
+        else:
+            return "MID"
+
+    df_val["position"] = df_val["position"].apply(getpos)
+    df_year = df_val[
         [
             "player_id",
             "team_id",
@@ -49,10 +71,10 @@ for year in range(2019, 2023):
     ].copy()
     df_year["fpl_points"] = y_val.values
     df_year["fpl_points_pred"] = y_pred
-
+    model.save_model(f"./fin_models/prediction_model_{year}")
     all_predictions.append(df_year)
 
 df_out = pd.concat(all_predictions, ignore_index=True)
 
-df_out.to_csv("../data/predictions/predictions_walking.csv", index=False)
+df_out.to_csv("../data/predictions/predictions.csv", index=False)
 print(f"\nPredictions saved! Total rows: {len(df_out)}")
