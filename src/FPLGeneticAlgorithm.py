@@ -46,7 +46,7 @@ class FPLGeneticAlgorithm:
                 self.fitness_cache[team_tuple] = -1e6
                 return -1e6
 
-        if team_df["value"].sum() > self.BUDGET:
+        if team_df["price"].sum() > self.BUDGET:
             self.fitness_cache[team_tuple] = -1e6
             return -1e6
 
@@ -123,7 +123,7 @@ class FPLGeneticAlgorithm:
             i += n
         return team
 
-    def run(self):
+    def run(self, verbose=True):
         population = [self.generate_random_team() for _ in range(self.POPULATION_SIZE)]
         best_team = None
         best_score = -np.inf
@@ -195,10 +195,11 @@ class FPLGeneticAlgorithm:
             current_weekly_avg_pred = np.mean(weekly_top11_pred)
             current_weekly_avg_actual = np.mean(weekly_top11_actual)
 
-            print(
-                f"Generation {gen+1}: Best Fitness = {best_score}, "
-                f"Current Weekly Avg Pred = {current_weekly_avg_pred:.2f}, "
-                f"Actual = {current_weekly_avg_actual:.2f}"
-            )
+            if verbose:
+                print(
+                    f"Generation {gen+1}: Best Fitness = {best_score}, "
+                    f"Current Weekly Avg Pred = {current_weekly_avg_pred:.2f}, "
+                    f"Actual = {current_weekly_avg_actual:.2f}"
+                )
 
         return best_team, best_score

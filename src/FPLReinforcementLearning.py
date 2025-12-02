@@ -4,12 +4,14 @@ import torch.nn as nn
 import torch.optim as optim
 from collections import deque
 import random
+import pandas as pd
 
 
 class FPLDQNAgent:
     def __init__(
         self,
         predictions_df,
+        device="cpu",
         initial_budget=100.0,
         lr=1e-4,
         gamma=0.99,
@@ -19,16 +21,13 @@ class FPLDQNAgent:
         buffer_capacity=10000,
     ):
         self.predictions_df = predictions_df
-        self.initial_team = None
         self.initial_budget = initial_budget
+        self.remaining_budget = initial_budget
         self.squad_size = 15
         self.position_limits = {"GK": 2, "DEF": 5, "MID": 5, "FWD": 3}
         self.max_players_per_club = 3
         self.action_dim = 8
         self.state_dim = None
-        self.policy_net = None
-        self.target_net = None
-        self.optimizer = None
         self.lr = lr
         self.gamma = gamma
         self.epsilon_start = epsilon_start
@@ -37,11 +36,14 @@ class FPLDQNAgent:
         self.epsilon_decay = epsilon_decay
         self.steps_done = 0
         self.memory = deque(maxlen=buffer_capacity)
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        self.device = torch.device(device)
+        self.policy_net = None
+        self.target_net = None
+        self.optimizer = None
 
-    def _build_network(self, state_dim, action_dim):
+    def _build_network(self, input_dim, output_dim):
         return nn.Sequential(
-            nn.Linear(state_dim, 256),
+            nn.Linear(input_dim, 256),
             nn.ReLU(),
             nn.Dropout(0.2),
             nn.Linear(256, 256),
@@ -49,34 +51,8 @@ class FPLDQNAgent:
             nn.Dropout(0.2),
             nn.Linear(256, 128),
             nn.ReLU(),
-            nn.Linear(128, action_dim),
+            nn.Linear(128, output_dim),
         )
-
-    def reset_episode(self, season, initial_team):
-        if season is not None:
-            self.current_season = season
-            self.season_data = self.predictions_df[
-                self.predictions_df["season"] == season
-            ].copy()
-            if len(self.season_data) > 0:
-                self.max_weeks = 38
-            else:
-                self.max_weeks = 38
-        else:
-            self.season_data = self.predictions_df.copy()
-            self.max_weeks = 38
-        self.initial_team = list(initial_team)
-        self.current_team = list(self.initial_team)
-        self.budget = self.initial_budget
-        self.chips_available = {"bench_boost": 1, "triple_captain": 1}
-        self.free_transfers = 1
-        self.total_points = 0
-        self.current_week = 1
-        state = self._get_state()
-        if self.policy_net is None:
-            self.state_dim = len(state)
-            self._initialize_networks()
-        return state
 
     def _initialize_networks(self):
         self.policy_net = self._build_network(self.state_dim, self.action_dim).to(
@@ -88,47 +64,91 @@ class FPLDQNAgent:
         self.target_net.load_state_dict(self.policy_net.state_dict())
         self.optimizer = optim.Adam(self.policy_net.parameters(), lr=self.lr)
 
-    def _get_season_row(self, pid):
-        df = self.season_data[self.season_data["player_id"] == pid]
-        if len(df) > 0:
-            return df.iloc[0]
-        return None
+    def reset_episode(self, season, initial_team):
+        self.season_data = self.predictions_df[
+            self.predictions_df["season"] == season
+        ].copy()
+        self.max_weeks = 38
+        self.current_week = 1
+        self.current_team = list(initial_team)
+        self.initial_team = list(initial_team)
+        self.free_transfers = 0
+        self.chips_available = {"bench_boost": 1, "triple_captain": 1}
+        self.total_pred_points = 0
+        self.total_actual_points = 0
+        self._update_week_data()
+        self.player_prices = dict(
+            zip(
+                self.current_team,
+                [
+                    (
+                        float(self.week_data_indexed.loc[pid]["price"])
+                        if pid in self.week_data_indexed.index
+                        else 0.0
+                    )
+                    for pid in self.current_team
+                ],
+            )
+        )
+        self.remaining_budget = self.initial_budget - sum(self.player_prices.values())
+        state = self._get_state()
+        if self.policy_net is None:
+            self.state_dim = len(state)
+            self._initialize_networks()
+        return state
 
-    def _pred_for_week(self, row, week):
-        w = max(1, min(38, week))
-        col = f"week_{w}_fpl_points_pred"
-        if row is None:
-            return 0.0
-        return float(row.get(col, 0.0))
+    def _update_week_data(self):
+        self.week_data = self.season_data[
+            self.season_data["week"] == self.current_week
+        ].copy()
+        self.week_data_indexed = self.week_data.set_index("player_id")
+        self.pred_cache = {
+            pid: row[[f"week_{w}_fpl_points_pred" for w in range(1, 39)]].values
+            for pid, row in self.week_data_indexed.iterrows()
+        }
+        self.actual_cache = {
+            pid: row[[f"week_{w}_fpl_points" for w in range(1, 39)]].values
+            for pid, row in self.week_data_indexed.iterrows()
+        }
 
-    def _actual_for_week(self, row, week):
-        w = max(1, min(38, week))
-        col = f"week_{w}_fpl_points"
-        if row is None:
-            return 0.0
-        return float(row.get(col, 0.0))
-
-    def _price_of(self, row):
-        if row is None:
-            return 5.0
-        return float(row.get("value", 5.0))
-
-    def _position_of(self, row):
-        if row is None:
-            return "MID"
-        return row.get("position", "MID")
-
-    def _team_of(self, row):
-        if row is None:
-            return None
-        return row.get("team_id", None)
+    def _get_state(self):
+        state = [
+            self.current_week / self.max_weeks,
+            self.remaining_budget / 100.0,
+            min(self.free_transfers, 5) / 5.0,
+            1 if self.chips_available.get("bench_boost", 0) > 0 else 0,
+            1 if self.chips_available.get("triple_captain", 0) > 0 else 0,
+        ]
+        for pid in self.current_team:
+            points_array = self.pred_cache.get(pid, np.zeros(38))
+            for w_offset in range(5):
+                week_idx = min(self.current_week + w_offset, 37)
+                state.append(float(points_array[week_idx]) / 20.0)
+            row = (
+                self.week_data_indexed.loc[pid]
+                if pid in self.week_data_indexed.index
+                else None
+            )
+            price = float(row["price"]) if row is not None else 0.0
+            state.append(price / 15.0)
+            pos = row["position"] if row is not None else "MID"
+            state.extend([1 if pos == t else 0 for t in ["GK", "DEF", "MID", "FWD"]])
+        return np.array(state, dtype=np.float32)
 
     def _select_starting_11(self, week):
         players_info = []
         for pid in self.current_team:
-            row = self._get_season_row(pid)
-            pred = self._pred_for_week(row, week)
-            pos = self._position_of(row)
+            row = (
+                self.week_data_indexed.loc[pid]
+                if pid in self.week_data_indexed.index
+                else None
+            )
+            pred = (
+                float(self.pred_cache.get(pid, np.zeros(38))[week - 1])
+                if row is not None
+                else 0.0
+            )
+            pos = row["position"] if row is not None else "MID"
             players_info.append({"player_id": pid, "position": pos, "pred": pred})
         gks = [p for p in players_info if p["position"] == "GK"]
         defs = [p for p in players_info if p["position"] == "DEF"]
@@ -138,192 +158,196 @@ class FPLDQNAgent:
         defs.sort(key=lambda x: x["pred"], reverse=True)
         mids.sort(key=lambda x: x["pred"], reverse=True)
         fwds.sort(key=lambda x: x["pred"], reverse=True)
-        possible_formations = [(3, 4, 3), (3, 5, 2), (4, 4, 2), (4, 3, 3), (5, 3, 2)]
-        best_sum = -1
-        best_start = None
-        for d, m, f in possible_formations:
-            if len(gks) < 1:
-                continue
-            if len(defs) < d or len(mids) < m or len(fwds) < f:
-                continue
-            chosen = []
-            chosen.append(gks[0]["player_id"])
-            chosen.extend([p["player_id"] for p in defs[:d]])
-            chosen.extend([p["player_id"] for p in mids[:m]])
-            chosen.extend([p["player_id"] for p in fwds[:f]])
-            if len(chosen) != 11:
-                continue
-            sum_pred = 0.0
-            for pid in chosen:
-                row = self._get_season_row(pid)
-                sum_pred += self._pred_for_week(row, week)
-            if sum_pred > best_sum:
-                best_sum = sum_pred
-                best_start = chosen
-        if best_start is None:
-            sorted_all = sorted(players_info, key=lambda x: x["pred"], reverse=True)
-            best_start = [p["player_id"] for p in sorted_all[:11]]
-        bench = [p for p in self.current_team if p not in best_start]
-        captain_id = (
-            best_start[0]
-            if best_start
-            else (self.current_team[0] if self.current_team else None)
+        starting = [gks[0]["player_id"]]  # 1 GK
+        starting += [p["player_id"] for p in defs[:3]]  # at least 3 DEF
+        starting += [p["player_id"] for p in mids[:2]]  # at least 2 MID
+        starting += [p["player_id"] for p in fwds[:1]]  # at least 1 FWD
+        chosen_ids = set(starting)
+        remaining_players = sorted(
+            [p for p in players_info if p["player_id"] not in chosen_ids],
+            key=lambda x: x["pred"],
+            reverse=True,
         )
-        return best_start, captain_id
+        while len(starting) < 11 and remaining_players:
+            starting.append(remaining_players.pop(0)["player_id"])
 
-    def _get_state(self):
-        state = []
-        state.append(self.current_week / max(1, self.max_weeks))
-        state.append(self.budget / 100.0)
-        state.append(min(self.free_transfers, 5) / 5.0)
-        state.append(1 if self.chips_available.get("bench_boost", 0) > 0 else 0)
-        state.append(1 if self.chips_available.get("triple_captain", 0) > 0 else 0)
-        for pid in self.current_team:
-            row = self._get_season_row(pid)
-            for week_offset in range(5):
-                target_week = min(self.current_week + week_offset, self.max_weeks)
-                state.append(self._pred_for_week(row, target_week) / 20.0)
-            state.append(self._price_of(row) / 15.0)
-            pos = self._position_of(row)
-            state.extend(
-                [
-                    1 if pos == "GK" else 0,
-                    1 if pos == "DEF" else 0,
-                    1 if pos == "MID" else 0,
-                    1 if pos == "FWD" else 0,
-                ]
+        captain_id = max(
+            starting, key=lambda pid: self.pred_cache.get(pid, np.zeros(38))[week - 1]
+        )
+
+        return starting, captain_id
+
+    def step(self, action):
+        reward = 0.0
+        pred_points = 0.0
+        actual_points = 0.0
+        info = {"chip_used": None, "transfer_cost": 0}
+        state = self._get_state()
+        if action == 0:
+            pass
+        elif 1 <= action <= 5:
+            hits = max(0, action - self.free_transfers)
+            info["transfer_cost"] = hits * 4
+            pred_points -= hits * 4
+            actual_points -= hits * 4
+            self._apply_transfers(action)
+            self.free_transfers = max(0, self.free_transfers - action)
+        elif action == 6 and self.chips_available.get("bench_boost", 0) > 0:
+            self.chips_available["bench_boost"] = 0
+            info["chip_used"] = "bench_boost"
+        elif action == 7 and self.chips_available.get("triple_captain", 0) > 0:
+            self.chips_available["triple_captain"] = 0
+            info["chip_used"] = "triple_captain"
+
+        starting_11, captain = self._select_starting_11(self.current_week)
+        for pid in starting_11:
+            pred_points += self.pred_cache.get(pid, np.zeros(38))[
+                self.current_week - 1
+            ] * (
+                3
+                if (pid == captain and info["chip_used"] == "triple_captain")
+                else (2 if pid == captain else 1)
             )
-        return np.array(state, dtype=np.float32)
+            actual_points += self.actual_cache.get(pid, np.zeros(38))[
+                self.current_week - 1
+            ] * (
+                3
+                if (pid == captain and info["chip_used"] == "triple_captain")
+                else (2 if pid == captain else 1)
+            )
+        if info["chip_used"] == "bench_boost":
+            bench = [p for p in self.current_team if p not in starting_11]
+            for pid in bench:
+                pred_points += self.pred_cache.get(pid, np.zeros(38))[
+                    self.current_week - 1
+                ]
+                actual_points += self.actual_cache.get(pid, np.zeros(38))[
+                    self.current_week - 1
+                ]
 
-    def _count_clubs(self, team):
-        counts = {}
-        for pid in team:
-            row = self._get_season_row(pid)
-            club = self._team_of(row)
-            if club is not None:
-                counts[club] = counts.get(club, 0) + 1
-        return counts
+        reward = pred_points
+        self.total_pred_points += pred_points
+        self.total_actual_points += actual_points
+        info["weekly_pred_points"] = pred_points
+        info["weekly_actual_points"] = actual_points
+        self.current_week += 1
+        if self.current_week <= self.max_weeks:
+            self.free_transfers = min(5, self.free_transfers + 1)
+        self._update_week_data()
+        new_player_prices = dict(
+            zip(
+                self.current_team,
+                [
+                    (
+                        float(self.week_data_indexed.loc[pid]["price"])
+                        if pid in self.week_data_indexed.index
+                        else 0.0
+                    )
+                    for pid in self.current_team
+                ],
+            )
+        )
+        self.player_prices.update(
+            {
+                pid: price
+                for pid, price in new_player_prices.items()
+                if price != 0.0 and price < self.player_prices.get(pid, float("inf"))
+            }
+        )
+        done = self.current_week > self.max_weeks
+        next_state = self._get_state() if not done else state
+        self.store_transition(state, action, reward, next_state, done)
+        return next_state, reward, done, info
 
     def _apply_transfers(self, num_transfers):
         week = self.current_week
-        team_rows = {pid: self._get_season_row(pid) for pid in self.current_team}
-        team_players = []
-        for pid in list(self.current_team):
-            r = team_rows.get(pid)
-            team_players.append(
-                (
-                    pid,
-                    self._position_of(r),
-                    self._pred_for_week(r, week),
-                    self._price_of(r),
-                    self._team_of(r),
-                )
-            )
-        all_candidates = []
-        for _, row in self.season_data.iterrows():
-            pid = row["player_id"]
-            if pid in self.current_team:
-                continue
-            all_candidates.append(
-                (
-                    pid,
-                    row.get("position", "MID"),
-                    float(row.get(f"week_{week}_fpl_points_pred", 0.0)),
-                    float(row.get("value", 5.0)),
-                    row.get("team_id", None),
-                )
-            )
-        all_candidates.sort(key=lambda x: x[2], reverse=True)
         transfers_done = 0
+
+        # Build list of current team players with their info
+        team_players = []
+        for pid in self.current_team:
+            if pid not in self.week_data_indexed.index:
+                continue
+            row = self.week_data_indexed.loc[pid]
+            pred = float(self.pred_cache.get(pid, np.zeros(38))[week - 1])
+            current_market_price = float(row["price"])
+            # Get the price we bought them at (or current price if not tracked)
+            sell_price = self.player_prices.get(pid, current_market_price)
+            pos = row["position"]
+            club = row["team_id"]
+            team_players.append((pid, pos, pred, sell_price, club))
+
+        # Sort team players by predicted points (ascending) to transfer out worst players first
         team_players.sort(key=lambda x: x[2])
-        for old_pid, old_pos, old_pred, old_price, old_club in team_players:
+
+        for old_pid, old_pos, old_pred, old_sell_price, old_club in team_players:
             if transfers_done >= num_transfers:
                 break
-            for new_pid, new_pos, new_pred, new_price, new_club in all_candidates:
-                if transfers_done >= num_transfers:
-                    break
-                if new_pid in self.current_team:
+
+            # Find all available players of the same position, not in current team
+            candidates = []
+            for _, row in self.week_data.iterrows():
+                candidate_pid = int(row["player_id"])
+                if candidate_pid in self.current_team:
                     continue
-                price_diff = new_price - old_price
-                if self.budget - price_diff < 0:
+                if row["position"] != old_pos:
                     continue
+
+                pred = float(self.pred_cache.get(candidate_pid, np.zeros(38))[week - 1])
+                buy_price = float(row["price"])  # Current market price to buy
+                club = row["team_id"]
+                candidates.append((candidate_pid, pred, buy_price, club))
+
+            # Sort candidates by predicted points (descending) to get best players first
+            candidates.sort(key=lambda x: x[1], reverse=True)
+
+            # Try to swap with the best affordable candidate
+            for new_pid, new_pred, new_buy_price, new_club in candidates:
+                # Check if we can afford this transfer
+                # When we sell old_pid, we get old_sell_price back
+                # When we buy new_pid, we pay new_buy_price
+                available_budget = self.remaining_budget + old_sell_price
+                if new_buy_price > available_budget:
+                    continue
+
+                # Check if this transfer would improve predicted points
+                if new_pred <= old_pred:
+                    continue
+
+                # Build prospective team with the transfer applied
                 prospective_team = [p for p in self.current_team if p != old_pid] + [
                     new_pid
                 ]
-                pos_counts = {"GK": 0, "DEF": 0, "MID": 0, "FWD": 0}
+
+                # Check club constraint: count clubs in prospective team
+                club_counts = {}
                 for pid in prospective_team:
-                    r = self._get_season_row(pid)
-                    pos = self._position_of(r)
-                    pos_counts[pos] = pos_counts.get(pos, 0) + 1
-                valid_positions = True
-                for ptype, limit in self.position_limits.items():
-                    if pos_counts.get(ptype, 0) > limit:
-                        valid_positions = False
-                        break
-                if not valid_positions:
-                    continue
-                club_counts = self._count_clubs(prospective_team)
+                    if pid not in self.week_data_indexed.index:
+                        continue
+                    player_club = self.week_data_indexed.loc[pid]["team_id"]
+                    club_counts[player_club] = club_counts.get(player_club, 0) + 1
+
+                # Reject if new club would exceed max_players_per_club
                 if (
                     new_club is not None
                     and club_counts.get(new_club, 0) > self.max_players_per_club
                 ):
                     continue
+
+                # All checks passed - make the transfer
                 self.current_team.remove(old_pid)
                 self.current_team.append(new_pid)
-                self.budget -= price_diff
-                transfers_done += 1
-        return transfers_done
+                self.remaining_budget = available_budget - new_buy_price
 
-    def step(self, action):
-        reward = 0.0
-        info = {"chip_used": None, "transfer_cost": 0}
-        last_state = self._get_state()
-        if action == 0:
-            pass
-        elif 1 <= action <= 5:
-            transfers_needed = action
-            hits = max(0, transfers_needed - self.free_transfers)
-            reward -= hits * 4
-            info["transfer_cost"] = hits * 4
-            self._apply_transfers(transfers_needed)
-            self.free_transfers = max(0, self.free_transfers - transfers_needed)
-        elif action == 6:
-            if self.chips_available.get("bench_boost", 0) > 0:
-                self.chips_available["bench_boost"] = 0
-                info["chip_used"] = "bench_boost"
-        elif action == 7:
-            if self.chips_available.get("triple_captain", 0) > 0:
-                self.chips_available["triple_captain"] = 0
-                info["chip_used"] = "triple_captain"
-        starting_11, captain_id = self._select_starting_11(self.current_week)
-        weekly_points = 0.0
-        for player_id in starting_11:
-            row = self._get_season_row(player_id)
-            pts = self._pred_for_week(row, self.current_week)
-            if player_id == captain_id:
-                if info["chip_used"] == "triple_captain":
-                    pts *= 3
-                else:
-                    pts *= 2
-            weekly_points += pts
-        if info["chip_used"] == "bench_boost":
-            bench = [p for p in self.current_team if p not in starting_11]
-            for player_id in bench:
-                row = self._get_season_row(player_id)
-                weekly_points += self._pred_for_week(row, self.current_week)
-        reward += weekly_points
-        self.total_points += weekly_points
-        info["weekly_points"] = weekly_points
-        self.current_week += 1
-        if self.current_week <= self.max_weeks:
-            self.free_transfers = min(5, self.free_transfers + 1)
-        done = self.current_week > self.max_weeks
-        if not done:
-            next_state = self._get_state()
-        else:
-            next_state = last_state
-        self.store_transition(last_state, action, reward, next_state, done)
-        return next_state, reward, done, info
+                # Update player_prices: remove old player, add new player at buy price
+                if old_pid in self.player_prices:
+                    del self.player_prices[old_pid]
+                self.player_prices[new_pid] = new_buy_price
+
+                transfers_done += 1
+                break
+
+        return transfers_done
 
     def select_action(self, state, training=True):
         if training and random.random() < self.epsilon:
@@ -334,27 +358,38 @@ class FPLDQNAgent:
             return int(q_values.argmax().item())
 
     def store_transition(self, state, action, reward, next_state, done):
-        self.memory.append((state, int(action), float(reward), next_state, bool(done)))
+        self.memory.append(
+            (
+                torch.tensor(state, dtype=torch.float32),
+                int(action),
+                float(reward),
+                torch.tensor(next_state, dtype=torch.float32),
+                bool(done),
+            )
+        )
 
     def train_step(self, batch_size=64):
         if len(self.memory) < batch_size:
             return None
         batch = random.sample(self.memory, batch_size)
         states, actions, rewards, next_states, dones = zip(*batch)
-        states = torch.FloatTensor(np.array(states)).to(self.device)
+        states = torch.stack(states).to(self.device)
         actions = torch.LongTensor(actions).to(self.device)
         rewards = torch.FloatTensor(rewards).to(self.device)
-        next_states = torch.FloatTensor(np.array(next_states)).to(self.device)
+        next_states = torch.stack(next_states).to(self.device)
         dones = torch.FloatTensor([1.0 if d else 0.0 for d in dones]).to(self.device)
+
         current_q = self.policy_net(states).gather(1, actions.unsqueeze(1)).squeeze()
         with torch.no_grad():
             next_q = self.target_net(next_states).max(1)[0]
-            target_q = rewards + (1.0 - dones) * self.gamma * next_q
+            target_q = rewards + (1 - dones) * self.gamma * next_q
+
         loss = nn.MSELoss()(current_q, target_q)
         self.optimizer.zero_grad()
         loss.backward()
         torch.nn.utils.clip_grad_norm_(self.policy_net.parameters(), 1.0)
         self.optimizer.step()
+
         self.steps_done += 1
         self.epsilon = max(
             self.epsilon_end,
@@ -366,84 +401,6 @@ class FPLDQNAgent:
 
     def update_target_network(self):
         self.target_net.load_state_dict(self.policy_net.state_dict())
-
-    def train(
-        self,
-        train_seasons,
-        initial_teams,
-        num_episodes,
-        batch_size,
-        target_update,
-    ):
-        episode_rewards = []
-        losses = []
-        total_steps = 0
-        for episode in range(num_episodes):
-            season = train_seasons[episode % len(train_seasons)]
-            initial_team = initial_teams[episode % len(initial_teams)]
-            state = self.reset_episode(season, initial_team)
-            episode_reward = 0.0
-            episode_losses = []
-            done = False
-            while not done:
-                action = self.select_action(state, training=True)
-                next_state, reward, done, info = self.step(action)
-                loss = self.train_step(batch_size)
-                if loss is not None:
-                    episode_losses.append(loss)
-                state = next_state
-                episode_reward += reward
-                total_steps += 1
-                if total_steps % target_update == 0:
-                    self.update_target_network()
-            episode_rewards.append(episode_reward)
-            if episode_losses:
-                losses.append(np.mean(episode_losses))
-        return episode_rewards, losses
-
-    def evaluate(self, test_season, initial_team, verbose=True):
-        state = self.reset_episode(test_season, initial_team)
-        total_reward = 0.0
-        actions_taken = []
-        weekly_details = []
-        done = False
-        while not done:
-            action = self.select_action(state, training=False)
-            next_state, reward, done, info = self.step(action)
-            actions_taken.append(action)
-            weekly_details.append(
-                {
-                    "week": self.current_week - 1,
-                    "action": action,
-                    "points": info["weekly_points"],
-                    "transfer_cost": info["transfer_cost"],
-                    "chip_used": info["chip_used"],
-                    "reward": reward,
-                }
-            )
-            if verbose:
-                action_names = [
-                    "Roll",
-                    "1 Transfer",
-                    "2 Transfers",
-                    "3 Transfers",
-                    "4 Transfers",
-                    "5 Transfers",
-                    "Bench Boost",
-                    "Triple Captain",
-                ]
-                print(
-                    f"Week {self.current_week - 1}: {action_names[action]} | Points: {info['weekly_points']:.1f} | Cost: {info['transfer_cost']} | Chip: {info['chip_used'] or 'None'} | Reward: {reward:.1f}"
-                )
-            total_reward += reward
-            state = next_state
-        return {
-            "total_points": self.total_points,
-            "total_reward": total_reward,
-            "weekly_details": weekly_details,
-            "actions": actions_taken,
-            "chips_remaining": self.chips_available,
-        }
 
     def save(self, path):
         torch.save(
@@ -470,3 +427,79 @@ class FPLDQNAgent:
         self.steps_done = checkpoint["steps_done"]
         self.epsilon = checkpoint["epsilon"]
         print(f"Model loaded from {path}")
+
+    def train(
+        self,
+        initial_teams_dict,
+        seasons,
+        num_episodes=100,
+        batch_size=64,
+        target_update=10,
+    ):
+        all_losses = []
+
+        for episode in range(num_episodes):
+            season = random.choice(seasons)
+            initial_teams = initial_teams_dict.get(season)
+            if not initial_teams:
+                raise ValueError(f"No initial teams provided for season {season}")
+            initial_team = random.choice(initial_teams)
+            state = self.reset_episode(season, initial_team)
+
+            done = False
+            step = 0
+            episode_reward = 0.0
+            episode_losses = []
+            predicted_points_list = []
+            actual_points_list = []
+
+            while not done:
+                action = self.select_action(state, training=True)
+                next_state, reward, done, info = self.step(action)
+
+                episode_reward += reward
+                predicted_points_list.append(info.get("weekly_pred_points", 0))
+                actual_points_list.append(info.get("weekly_actual_points", 0))
+
+                loss = self.train_step(batch_size)
+                if loss is not None:
+                    all_losses.append(loss)
+                    episode_losses.append(loss)
+
+                state = next_state
+
+                if (step + 1) % target_update == 0:
+                    self.update_target_network()
+
+                step += 1
+
+            # Episode summary
+            total_loss = np.sum(episode_losses)
+            avg_loss = np.mean(episode_losses) if episode_losses else 0.0
+            total_predicted_points = np.sum(predicted_points_list)
+            avg_predicted_points = (
+                np.mean(predicted_points_list) if predicted_points_list else 0.0
+            )
+            total_actual_points = np.sum(actual_points_list)
+            avg_actual_points = (
+                np.mean(actual_points_list) if actual_points_list else 0.0
+            )
+
+            total_prices = sum(self.player_prices.values())
+            print(f"\n{'='*60}")
+            print(f"Episode {episode + 1}/{num_episodes} - Season: {season}")
+            print(f"{'-'*60}")
+            print(f"Total Reward: {episode_reward:.2f}")
+            print(f"Total Loss: {total_loss:.6f}, Average Loss: {avg_loss:.6f}")
+            print(
+                f"Total Predicted Points: {total_predicted_points:.2f}, Average Predicted Points: {avg_predicted_points:.2f}"
+            )
+            print(
+                f"Total Actual Points: {total_actual_points:.2f}, Average Actual Points: {avg_actual_points:.2f}"
+            )
+            print(f"Steps: {step}")
+            print(f"Epsilon: {self.epsilon:.4f}")
+            print(f"Final Total Prices: {total_prices:.2f}")
+            print(f"{'='*60}\n")
+
+        return all_losses
