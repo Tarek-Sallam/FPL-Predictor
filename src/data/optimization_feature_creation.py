@@ -8,11 +8,35 @@ PRED_PATH = "./data/predictions/predictions.csv"
 PLAYER_PATH = "./data/dataset/players.csv"
 OUTPUT_PATH = "./data/optim_features/features.csv"
 
+DO_NOT_INCLUDE_IDS = [1621]
 NAME_MAPPINGS = {
     "Carlos Henrique Casimiro": "Casemiro",
     "Jorge Luiz Frello Filho": "Jorginho",
     "Diogo Dalot Teixeira": "Diogo Dalot",
     "Diogo Teixeira da Silva": "Diogo Jota",
+    "Bernardo Mota Veiga de Carvalho e Silva": "Bernardo Silva",
+    "Richarlison de Andrade": "Richarlison",
+    "Maximillian Aarons": "Max Aarons",
+    "Pierre-Emile Hjbjerg": "Pierre Hjbjerg",
+    "Ederson Santana de Moraes": "Ederson",
+    "Ezri Konsa Ngoyo": "Ezri Konsa",
+    "Daniel Drinkwater": "Danny Drinkwater",
+    "Joseph Willock": "Joe Willock",
+    "Heurelho da Silva Gomes": "Heurelho Gomes",
+    "Pedro Lomba Neto": "Pedro Neto",
+    "Gylfi Sigurdsson": "Gylfi Sigursson",
+    "Joao Filipe Iria Santos Moutinho": "Joao Moutinho",
+    "Joao Pedro Cavaco Cancelo": "Joao Cancelo",
+    "Oriol Romeu Vidal": "Oriol Romeu",
+    "David Luiz Moreira Marinho": "David Luiz",
+    "Ruben Goncalo Silva Nascimento Vinagre": "Ruben Vinagre",
+    "Bernardo Fernandes da Silva Junior": "Bernardo",
+    "Joseph Gomez": "Joe Gomez",
+    "Ruben Diogo da Silva Neves": "Ruben Neves",
+    "Joelinton Cassio Apolinario de Lira": "Joelinton",
+    "Alisson Ramses Becker": "Alisson",
+    "Bamidele Alli": "Dele Alli",
+    "Emiliano Buendia Stati": "Emi Beundia",
 }
 
 
@@ -78,7 +102,7 @@ pred_df = pd.read_csv(PRED_PATH)
 players_df = pd.read_csv(PLAYER_PATH)
 pred_df = pred_df.merge(players_df[["player_id", "name"]], on="player_id", how="left")
 pred_df["name"] = pred_df["name"].apply(fix_unicode)
-
+pred_df = pred_df[~pred_df["player_id"].isin(DO_NOT_INCLUDE_IDS)].reset_index(drop=True)
 price_files = sorted(glob.glob(PRICE_GLOB))
 price_dfs = []
 for path in price_files:
@@ -194,7 +218,9 @@ merged_clean = merged_clean.merge(
 )
 
 merged_clean["team_id"] = merged_clean["team_id_correct"]
+merged_clean = merged_clean[~merged_clean["team_id_correct"].isna()]
 merged_clean = merged_clean.drop(columns=["team_id_correct"])
+merged_clean["team_id"] = merged_clean["team_id"].astype(int)
 
 static_cols = ["player_id", "season", "week", "team_id", "price", "position", "name"]
 value_cols = ["fpl_points", "fpl_points_pred"]
@@ -207,5 +233,5 @@ pivot = merged_clean.pivot_table(
 
 pivot.columns = [f"week_{tw}_{metric}" for metric, tw in pivot.columns]
 
-pivot = pivot.reset_index()
+pivot = pivot.reset_index().drop_duplicates(subset=["season", "week", "player_id"])
 pivot.to_csv(OUTPUT_PATH, index=False)
