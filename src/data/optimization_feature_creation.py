@@ -181,16 +181,22 @@ cols_to_drop = [
 ]
 merged_clean = merged.drop(columns=[c for c in cols_to_drop])
 merged_clean = merged_clean[merged_clean["price"].notna()].copy()
-static_cols = [
-    "player_id",
-    "name",
-    "position",
-    "team_id",
-    "season",
-    "week",
-    "price",
-]
 merged_clean = merged_clean.rename({"current_week": "week"}, axis=1)
+
+correct_team = (
+    merged_clean[merged_clean["target_week"] == merged_clean["week"]]
+    .loc[:, ["player_id", "season", "week", "team_id"]]
+    .rename(columns={"team_id": "team_id_correct"})
+)
+
+merged_clean = merged_clean.merge(
+    correct_team, on=["player_id", "season", "week"], how="left"
+)
+
+merged_clean["team_id"] = merged_clean["team_id_correct"]
+merged_clean = merged_clean.drop(columns=["team_id_correct"])
+
+static_cols = ["player_id", "season", "week", "team_id", "price", "position", "name"]
 value_cols = ["fpl_points", "fpl_points_pred"]
 pivot = merged_clean.pivot_table(
     index=static_cols,
