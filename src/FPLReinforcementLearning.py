@@ -58,12 +58,8 @@ class FPLDQNAgent:
             self.season_data = self.predictions_df[
                 self.predictions_df["season"] == season
             ].copy()
-            if "current_week" in self.season_data.columns and len(self.season_data) > 0:
-                self.max_weeks = int(self.season_data["current_week"].max())
-            elif (
-                "target_week" in self.season_data.columns and len(self.season_data) > 0
-            ):
-                self.max_weeks = int(self.season_data["target_week"].max())
+            if len(self.season_data) > 0:
+                self.max_weeks = 38
             else:
                 self.max_weeks = 38
         else:
@@ -92,35 +88,48 @@ class FPLDQNAgent:
         self.target_net.load_state_dict(self.policy_net.state_dict())
         self.optimizer = optim.Adam(self.policy_net.parameters(), lr=self.lr)
 
+    def _get_season_row(self, pid):
+        df = self.season_data[self.season_data["player_id"] == pid]
+        if len(df) > 0:
+            return df.iloc[0]
+        return None
+
+    def _pred_for_week(self, row, week):
+        w = max(1, min(38, week))
+        col = f"week_{w}_fpl_points_pred"
+        if row is None:
+            return 0.0
+        return float(row.get(col, 0.0))
+
+    def _actual_for_week(self, row, week):
+        w = max(1, min(38, week))
+        col = f"week_{w}_fpl_points"
+        if row is None:
+            return 0.0
+        return float(row.get(col, 0.0))
+
+    def _price_of(self, row):
+        if row is None:
+            return 5.0
+        return float(row.get("value", 5.0))
+
+    def _position_of(self, row):
+        if row is None:
+            return "MID"
+        return row.get("position", "MID")
+
+    def _team_of(self, row):
+        if row is None:
+            return None
+        return row.get("team_id", None)
+
     def _select_starting_11(self, week):
-        week_data = self.season_data[(self.season_data["target_week"] == week)]
         players_info = []
         for pid in self.current_team:
-            df = week_data[week_data["player_id"] == pid]
-            if len(df) > 0:
-                r = df.iloc[0]
-                players_info.append(
-                    {
-                        "player_id": pid,
-                        "position": r.get("position", "MID"),
-                        "pred": float(r.get("fpl_points_pred", 0.0)),
-                    }
-                )
-            else:
-                df2 = self.season_data[self.season_data["player_id"] == pid]
-                if len(df2) > 0:
-                    r = df2.sort_values("target_week", ascending=False).iloc[0]
-                    players_info.append(
-                        {
-                            "player_id": pid,
-                            "position": r.get("position", "MID"),
-                            "pred": float(r.get("fpl_points_pred", 0.0)),
-                        }
-                    )
-                else:
-                    players_info.append(
-                        {"player_id": pid, "position": "MID", "pred": 0.0}
-                    )
+            row = self._get_season_row(pid)
+            pred = self._pred_for_week(row, week)
+            pos = self._position_of(row)
+            players_info.append({"player_id": pid, "position": pos, "pred": pred})
         gks = [p for p in players_info if p["position"] == "GK"]
         defs = [p for p in players_info if p["position"] == "DEF"]
         mids = [p for p in players_info if p["position"] == "MID"]
@@ -146,9 +155,8 @@ class FPLDQNAgent:
                 continue
             sum_pred = 0.0
             for pid in chosen:
-                row = week_data[week_data["player_id"] == pid]
-                if len(row) > 0:
-                    sum_pred += float(row.iloc[0].get("fpl_points_pred", 0.0))
+                row = self._get_season_row(pid)
+                sum_pred += self._pred_for_week(row, week)
             if sum_pred > best_sum:
                 best_sum = sum_pred
                 best_start = chosen
@@ -163,18 +171,6 @@ class FPLDQNAgent:
         )
         return best_start, captain_id
 
-    def _get_player_row(self, pid, target_week):
-        df = self.season_data[
-            (self.season_data["player_id"] == pid)
-            & (self.season_data["target_week"] == target_week)
-        ]
-        if len(df) > 0:
-            return df.iloc[0]
-        df2 = self.season_data[self.season_data["player_id"] == pid]
-        if len(df2) > 0:
-            return df2.sort_values("target_week", ascending=False).iloc[0]
-        return None
-
     def _get_state(self):
         state = []
         state.append(self.current_week / max(1, self.max_weeks))
@@ -182,98 +178,68 @@ class FPLDQNAgent:
         state.append(min(self.free_transfers, 5) / 5.0)
         state.append(1 if self.chips_available.get("bench_boost", 0) > 0 else 0)
         state.append(1 if self.chips_available.get("triple_captain", 0) > 0 else 0)
-        for player_id in self.current_team:
+        for pid in self.current_team:
+            row = self._get_season_row(pid)
             for week_offset in range(5):
                 target_week = min(self.current_week + week_offset, self.max_weeks)
-                row = self._get_player_row(player_id, target_week)
-                if row is not None:
-                    state.append(float(row.get("fpl_points_pred", 0.0)) / 20.0)
-                else:
-                    state.append(0.0)
-            row = self._get_player_row(player_id, self.current_week)
-            if row is not None:
-                state.append(float(row.get("price", 5.0)) / 15.0)
-                pos = row.get("position", "MID")
-                state.extend(
-                    [
-                        1 if pos == "GK" else 0,
-                        1 if pos == "DEF" else 0,
-                        1 if pos == "MID" else 0,
-                        1 if pos == "FWD" else 0,
-                    ]
-                )
-            else:
-                state.extend([0.15, 0, 0, 0, 1])
+                state.append(self._pred_for_week(row, target_week) / 20.0)
+            state.append(self._price_of(row) / 15.0)
+            pos = self._position_of(row)
+            state.extend(
+                [
+                    1 if pos == "GK" else 0,
+                    1 if pos == "DEF" else 0,
+                    1 if pos == "MID" else 0,
+                    1 if pos == "FWD" else 0,
+                ]
+            )
         return np.array(state, dtype=np.float32)
 
     def _count_clubs(self, team):
-        week_data = self.season_data
-        club_map = {}
-        if "team" in week_data.columns:
-            club_map = {
-                row["player_id"]: row["team"] for _, row in week_data.iterrows()
-            }
         counts = {}
         for pid in team:
-            club = club_map.get(pid, None)
-            if club:
+            row = self._get_season_row(pid)
+            club = self._team_of(row)
+            if club is not None:
                 counts[club] = counts.get(club, 0) + 1
         return counts
 
     def _apply_transfers(self, num_transfers):
         week = self.current_week
-        week_data = self.season_data[self.season_data["target_week"] == week].copy()
-        week_map = {row["player_id"]: row for _, row in week_data.iterrows()}
+        team_rows = {pid: self._get_season_row(pid) for pid in self.current_team}
         team_players = []
         for pid in list(self.current_team):
-            if pid in week_map:
-                r = week_map[pid]
-                team_players.append(
-                    (
-                        pid,
-                        r.get("position", "MID"),
-                        float(r.get("fpl_points_pred", 0.0)),
-                        float(r.get("price", 5.0)),
-                        r.get("team", None),
-                    )
+            r = team_rows.get(pid)
+            team_players.append(
+                (
+                    pid,
+                    self._position_of(r),
+                    self._pred_for_week(r, week),
+                    self._price_of(r),
+                    self._team_of(r),
                 )
-            else:
-                df = self.season_data[self.season_data["player_id"] == pid]
-                if len(df) > 0:
-                    r = df.sort_values("target_week", ascending=False).iloc[0]
-                    team_players.append(
-                        (
-                            pid,
-                            r.get("position", "MID"),
-                            float(r.get("fpl_points_pred", 0.0)),
-                            float(r.get("price", 5.0)),
-                            r.get("team", None),
-                        )
-                    )
-                else:
-                    team_players.append((pid, "MID", 0.0, 5.0, None))
-        team_set = set(self.current_team)
-        candidates = []
-        for _, row in week_data.iterrows():
+            )
+        all_candidates = []
+        for _, row in self.season_data.iterrows():
             pid = row["player_id"]
-            if pid in team_set:
+            if pid in self.current_team:
                 continue
-            candidates.append(
+            all_candidates.append(
                 (
                     pid,
                     row.get("position", "MID"),
-                    float(row.get("fpl_points_pred", 0.0)),
-                    float(row.get("price", 5.0)),
-                    row.get("team", None),
+                    float(row.get(f"week_{week}_fpl_points_pred", 0.0)),
+                    float(row.get("value", 5.0)),
+                    row.get("team_id", None),
                 )
             )
-        candidates.sort(key=lambda x: x[2], reverse=True)
+        all_candidates.sort(key=lambda x: x[2], reverse=True)
         transfers_done = 0
         team_players.sort(key=lambda x: x[2])
         for old_pid, old_pos, old_pred, old_price, old_club in team_players:
             if transfers_done >= num_transfers:
                 break
-            for new_pid, new_pos, new_pred, new_price, new_club in candidates:
+            for new_pid, new_pos, new_pred, new_price, new_club in all_candidates:
                 if transfers_done >= num_transfers:
                     break
                 if new_pid in self.current_team:
@@ -286,8 +252,8 @@ class FPLDQNAgent:
                 ]
                 pos_counts = {"GK": 0, "DEF": 0, "MID": 0, "FWD": 0}
                 for pid in prospective_team:
-                    row = self._get_player_row(pid, self.current_week)
-                    pos = row.get("position", "MID") if row is not None else "MID"
+                    r = self._get_season_row(pid)
+                    pos = self._position_of(r)
                     pos_counts[pos] = pos_counts.get(pos, 0) + 1
                 valid_positions = True
                 for ptype, limit in self.position_limits.items():
@@ -319,7 +285,7 @@ class FPLDQNAgent:
             hits = max(0, transfers_needed - self.free_transfers)
             reward -= hits * 4
             info["transfer_cost"] = hits * 4
-            applied = self._apply_transfers(transfers_needed)
+            self._apply_transfers(transfers_needed)
             self.free_transfers = max(0, self.free_transfers - transfers_needed)
         elif action == 6:
             if self.chips_available.get("bench_boost", 0) > 0:
@@ -330,28 +296,21 @@ class FPLDQNAgent:
                 self.chips_available["triple_captain"] = 0
                 info["chip_used"] = "triple_captain"
         starting_11, captain_id = self._select_starting_11(self.current_week)
-        week_data = self.season_data[
-            self.season_data["target_week"] == self.current_week
-        ]
         weekly_points = 0.0
         for player_id in starting_11:
-            player_data = week_data[week_data["player_id"] == player_id]
-            if len(player_data) > 0:
-                points = float(player_data.iloc[0].get("fpl_points_pred", 0.0))
-                if player_id == captain_id:
-                    if info["chip_used"] == "triple_captain":
-                        points *= 3
-                    else:
-                        points *= 2
-                weekly_points += points
+            row = self._get_season_row(player_id)
+            pts = self._pred_for_week(row, self.current_week)
+            if player_id == captain_id:
+                if info["chip_used"] == "triple_captain":
+                    pts *= 3
+                else:
+                    pts *= 2
+            weekly_points += pts
         if info["chip_used"] == "bench_boost":
             bench = [p for p in self.current_team if p not in starting_11]
             for player_id in bench:
-                player_data = week_data[week_data["player_id"] == player_id]
-                if len(player_data) > 0:
-                    weekly_points += float(
-                        player_data.iloc[0].get("fpl_points_pred", 0.0)
-                    )
+                row = self._get_season_row(player_id)
+                weekly_points += self._pred_for_week(row, self.current_week)
         reward += weekly_points
         self.total_points += weekly_points
         info["weekly_points"] = weekly_points
