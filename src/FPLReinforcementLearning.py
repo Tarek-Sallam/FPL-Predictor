@@ -19,6 +19,8 @@ class FPLDQNAgent:
         epsilon_end=0.01,
         epsilon_decay=1000,
         buffer_capacity=10000,
+        lookahead_weeks=10,
+        top_k_per_position=3,
     ):
         self.predictions_df = predictions_df
         self.initial_budget = initial_budget
@@ -40,13 +42,15 @@ class FPLDQNAgent:
         self.policy_net = None
         self.target_net = None
         self.optimizer = None
+        self.lookahead_weeks = lookahead_weeks
+        self.top_k_per_position = top_k_per_position
 
     def _build_network(self, input_dim, output_dim):
         return nn.Sequential(
-            nn.Linear(input_dim, 256),
+            nn.Linear(input_dim, 512),
             nn.ReLU(),
             nn.Dropout(0.2),
-            nn.Linear(256, 256),
+            nn.Linear(512, 256),
             nn.ReLU(),
             nn.Dropout(0.2),
             nn.Linear(256, 128),
@@ -90,6 +94,10 @@ class FPLDQNAgent:
                 ],
             )
         )
+        self.team_position_cache = {}
+        for pid in self.current_team:
+            self.team_position_cache[pid] = self.week_data_indexed.loc[pid]["position"]
+
         self.remaining_budget = self.initial_budget - sum(self.player_prices.values())
         state = self._get_state()
         if self.policy_net is None:
@@ -111,7 +119,39 @@ class FPLDQNAgent:
             for pid, row in self.week_data_indexed.iterrows()
         }
 
+    def _get_top_available_players(self):
+        """Get top K available players for each position based on predicted points."""
+        positions = ["GK", "DEF", "MID", "FWD"]
+        top_players = {}
+
+        for pos in positions:
+            available = self.week_data[
+                (self.week_data["position"] == pos)
+                & (~self.week_data["player_id"].isin(self.current_team))
+            ].copy()
+
+            if len(available) == 0:
+                top_players[pos] = []
+                continue
+
+            available["avg_pred_points"] = available["player_id"].apply(
+                lambda pid: np.mean(
+                    [
+                        self.pred_cache.get(pid, np.zeros(38))[
+                            min(self.current_week + w - 1, 37)
+                        ]
+                        for w in range(self.lookahead_weeks)
+                    ]
+                )
+            )
+
+            top = available.nlargest(self.top_k_per_position, "avg_pred_points")
+            top_players[pos] = top.to_dict("records")
+
+        return top_players
+
     def _get_state(self):
+        """Build state representation with extended lookahead and market visibility."""
         state = [
             self.current_week / self.max_weeks,
             self.remaining_budget / 100.0,
@@ -119,11 +159,13 @@ class FPLDQNAgent:
             1 if self.chips_available.get("bench_boost", 0) > 0 else 0,
             1 if self.chips_available.get("triple_captain", 0) > 0 else 0,
         ]
+
         for pid in self.current_team:
             points_array = self.pred_cache.get(pid, np.zeros(38))
-            for w_offset in range(5):
+            for w_offset in range(self.lookahead_weeks):
                 week_idx = min(self.current_week + w_offset, 37)
                 state.append(float(points_array[week_idx]) / 20.0)
+
             row = (
                 self.week_data_indexed.loc[pid]
                 if pid in self.week_data_indexed.index
@@ -133,6 +175,35 @@ class FPLDQNAgent:
             state.append(price / 15.0)
             pos = row["position"] if row is not None else "MID"
             state.extend([1 if pos == t else 0 for t in ["GK", "DEF", "MID", "FWD"]])
+
+        # Top available players features
+        top_available = self._get_top_available_players()
+
+        for pos in ["GK", "DEF", "MID", "FWD"]:
+            players = top_available.get(pos, [])
+
+            for i in range(self.top_k_per_position):
+                if i < len(players):
+                    player = players[i]
+                    pid = player["player_id"]
+                    points_array = self.pred_cache.get(pid, np.zeros(38))
+                    for w_offset in range(self.lookahead_weeks):
+                        week_idx = min(self.current_week + w_offset, 37)
+                        state.append(float(points_array[week_idx]) / 20.0)
+
+                    state.append(float(player["price"]) / 15.0)
+                    avg_points = np.mean(
+                        [
+                            points_array[min(self.current_week + w - 1, 37)]
+                            for w in range(self.lookahead_weeks)
+                        ]
+                    )
+                    value = avg_points / max(float(player["price"]), 0.1)
+                    state.append(value / 2.0)  # Normalize value metric
+
+                else:
+                    state.extend([0.0] * (self.lookahead_weeks + 2))
+
         return np.array(state, dtype=np.float32)
 
     def _select_starting_11(self, week):
@@ -148,7 +219,7 @@ class FPLDQNAgent:
                 if row is not None
                 else 0.0
             )
-            pos = row["position"] if row is not None else "MID"
+            pos = self.team_position_cache.get(pid, "MID")
             players_info.append({"player_id": pid, "position": pos, "pred": pred})
         gks = [p for p in players_info if p["position"] == "GK"]
         defs = [p for p in players_info if p["position"] == "DEF"]
@@ -183,9 +254,7 @@ class FPLDQNAgent:
         actual_points = 0.0
         info = {"chip_used": None, "transfer_cost": 0}
         state = self._get_state()
-        if action == 0:
-            pass
-        elif 1 <= action <= 5:
+        if 1 <= action <= 5:
             hits = max(0, action - self.free_transfers)
             info["transfer_cost"] = hits * 4
             pred_points -= hits * 4
@@ -225,7 +294,7 @@ class FPLDQNAgent:
                     self.current_week - 1
                 ]
 
-        reward = pred_points
+        reward = actual_points / 20.0
         self.total_pred_points += pred_points
         self.total_actual_points += actual_points
         info["weekly_pred_points"] = pred_points
@@ -263,28 +332,29 @@ class FPLDQNAgent:
         week = self.current_week
         transfers_done = 0
 
-        # Build list of current team players with their info
         team_players = []
         for pid in self.current_team:
             if pid not in self.week_data_indexed.index:
                 continue
             row = self.week_data_indexed.loc[pid]
-            pred = float(self.pred_cache.get(pid, np.zeros(38))[week - 1])
+            pred = np.mean(
+                [
+                    float(self.pred_cache.get(pid, np.zeros(38))[min(week + w - 1, 37)])
+                    for w in range(self.lookahead_weeks)
+                ]
+            )
             current_market_price = float(row["price"])
-            # Get the price we bought them at (or current price if not tracked)
             sell_price = self.player_prices.get(pid, current_market_price)
             pos = row["position"]
             club = row["team_id"]
             team_players.append((pid, pos, pred, sell_price, club))
 
-        # Sort team players by predicted points (ascending) to transfer out worst players first
         team_players.sort(key=lambda x: x[2])
 
         for old_pid, old_pos, old_pred, old_sell_price, old_club in team_players:
             if transfers_done >= num_transfers:
                 break
 
-            # Find all available players of the same position, not in current team
             candidates = []
             for _, row in self.week_data.iterrows():
                 candidate_pid = int(row["player_id"])
@@ -293,33 +363,34 @@ class FPLDQNAgent:
                 if row["position"] != old_pos:
                     continue
 
-                pred = float(self.pred_cache.get(candidate_pid, np.zeros(38))[week - 1])
-                buy_price = float(row["price"])  # Current market price to buy
+                pred = np.mean(
+                    [
+                        float(
+                            self.pred_cache.get(candidate_pid, np.zeros(38))[
+                                min(week + w - 1, 37)
+                            ]
+                        )
+                        for w in range(self.lookahead_weeks)
+                    ]
+                )
+                buy_price = float(row["price"])
                 club = row["team_id"]
                 candidates.append((candidate_pid, pred, buy_price, club))
 
-            # Sort candidates by predicted points (descending) to get best players first
             candidates.sort(key=lambda x: x[1], reverse=True)
 
-            # Try to swap with the best affordable candidate
             for new_pid, new_pred, new_buy_price, new_club in candidates:
-                # Check if we can afford this transfer
-                # When we sell old_pid, we get old_sell_price back
-                # When we buy new_pid, we pay new_buy_price
                 available_budget = self.remaining_budget + old_sell_price
                 if new_buy_price > available_budget:
                     continue
 
-                # Check if this transfer would improve predicted points
                 if new_pred <= old_pred:
                     continue
 
-                # Build prospective team with the transfer applied
                 prospective_team = [p for p in self.current_team if p != old_pid] + [
                     new_pid
                 ]
 
-                # Check club constraint: count clubs in prospective team
                 club_counts = {}
                 for pid in prospective_team:
                     if pid not in self.week_data_indexed.index:
@@ -327,21 +398,21 @@ class FPLDQNAgent:
                     player_club = self.week_data_indexed.loc[pid]["team_id"]
                     club_counts[player_club] = club_counts.get(player_club, 0) + 1
 
-                # Reject if new club would exceed max_players_per_club
                 if (
                     new_club is not None
                     and club_counts.get(new_club, 0) > self.max_players_per_club
                 ):
                     continue
 
-                # All checks passed - make the transfer
                 self.current_team.remove(old_pid)
                 self.current_team.append(new_pid)
                 self.remaining_budget = available_budget - new_buy_price
+                del self.team_position_cache[old_pid]
+                self.team_position_cache[new_pid] = self.week_data_indexed.loc[new_pid][
+                    "position"
+                ]
 
-                # Update player_prices: remove old player, add new player at buy price
-                if old_pid in self.player_prices:
-                    del self.player_prices[old_pid]
+                del self.player_prices[old_pid]
                 self.player_prices[new_pid] = new_buy_price
 
                 transfers_done += 1
@@ -368,9 +439,9 @@ class FPLDQNAgent:
             )
         )
 
-    def train_step(self, batch_size=64):
+    def train_step(self, batch_size=128):
         if len(self.memory) < batch_size:
-            return None
+            return
         batch = random.sample(self.memory, batch_size)
         states, actions, rewards, next_states, dones = zip(*batch)
         states = torch.stack(states).to(self.device)
@@ -383,7 +454,6 @@ class FPLDQNAgent:
         with torch.no_grad():
             next_q = self.target_net(next_states).max(1)[0]
             target_q = rewards + (1 - dones) * self.gamma * next_q
-
         loss = nn.MSELoss()(current_q, target_q)
         self.optimizer.zero_grad()
         loss.backward()
@@ -441,11 +511,8 @@ class FPLDQNAgent:
         for episode in range(num_episodes):
             season = random.choice(seasons)
             initial_teams = initial_teams_dict.get(season)
-            if not initial_teams:
-                raise ValueError(f"No initial teams provided for season {season}")
             initial_team = random.choice(initial_teams)
             state = self.reset_episode(season, initial_team)
-
             done = False
             step = 0
             episode_reward = 0.0
@@ -456,22 +523,19 @@ class FPLDQNAgent:
             while not done:
                 action = self.select_action(state, training=True)
                 next_state, reward, done, info = self.step(action)
-
                 episode_reward += reward
                 predicted_points_list.append(info.get("weekly_pred_points", 0))
                 actual_points_list.append(info.get("weekly_actual_points", 0))
-
                 loss = self.train_step(batch_size)
                 if loss is not None:
                     all_losses.append(loss)
                     episode_losses.append(loss)
 
                 state = next_state
-
-                if (step + 1) % target_update == 0:
-                    self.update_target_network()
-
                 step += 1
+
+            if (episode + 1) % target_update == 0:
+                self.update_target_network()
 
             # Episode summary
             total_loss = np.sum(episode_losses)
