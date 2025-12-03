@@ -1,0 +1,190 @@
+\documentclass{beamer}
+
+\usetheme{metropolis} 
+
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb} 
+\usepackage{bm}% 
+\usepackage{tikz}
+\usepackage{xcolor}
+\usetikzlibrary{calc}
+\usetikzlibrary{positioning}
+\usepackage{pgffor}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{date}{}
+\setbeamertemplate{theorems}[numbered]
+
+\title{\Large FPL AI: Point Predictions and Optimal Squad Selection}
+\author[Tarek Sallam]{Tarek Sallam, Matias Clark-Becker}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Fantasy Premier League (FPL)}
+    \begin{itemize}
+        \item Online fantasy football game based on the English Premier League
+        \item Build squad of 15 players
+        \item Positions of squad: 1 GK, 5 DEF, 5 MID, 3 ATT
+        \item Each player has associated price
+        \item Total price of 15 players must be under \pounds 100 million
+        \item Each game week, you choose 11 players (minimum 1 GK, 3 DEF, 2 MID, 1 ATT) as your starting 11 players
+        \item Points awarded weekly based on real-life player performances.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Architecture}
+\centering
+\begin{tikzpicture}[node distance=6cm, every node/.style={font=\small}]
+
+\node[
+    draw,
+    rounded corners,
+    minimum width=5cm,
+    minimum height=3cm,
+    text width=5cm,
+    align=center
+] (pred) {
+    \textbf{Prediction Model}\\[4pt]
+    \begin{itemize}
+        \item Predicts player points in a given gameweek
+        \item Uses historical features
+    \end{itemize}
+};
+
+\node[
+    draw,
+    rounded corners,
+    minimum width=5cm,
+    minimum height=4cm,
+    text width=5cm,
+    right of=pred,
+    align=center
+] (opt) {
+    \textbf{Optimization Model}\\[4pt]
+    \begin{itemize}
+        \item Selects optimal team
+        \item Stays within budget and team constraints
+        \item Maximizes predicted points
+    \end{itemize}
+};
+
+\draw[->, thick] (pred) -- (opt);
+
+\end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Prediction Model}
+\begin{itemize}
+    \item Used XGBoost Model
+    \item Features include:
+    \begin{itemize}
+        \item Stats of player/team/opponent in previous season
+        \item Stats of player/team/opponent in last 3/5/10 weeks
+        \item Cumulative and average stats of player/team/opponent in current season
+    \end{itemize}
+    \item At week $t$ learns to make predictions for weeks $t, t+1, t+2, ..., T$ where $T$ is the final week of the season.
+    \item Only uses stats available before week $t$ for each of these predictions
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Optimization Model}
+\begin{itemize}
+   \item We tried several algorithms here
+   \begin{enumerate}
+        \item Genetic Algorithm (for fixed team)
+        \item Integer LP Solver (for fixed team)
+        \item Reinforcement Learning (for variable team)
+   \end{enumerate}
+\end{itemize}
+\end{frame}
+\begin{frame}{Genetic Algorithm}
+\begin{itemize}
+   \item Fitness Function: Sum of points (of best predicted starting 11 across every week), unless constraints are violated then $10^{-6}$
+   \item Genetic Operator: For each position, take a slice of both parents and concatenate it
+   \item Random Mutation: For each position, with some probability, randomly replace a player with another available player
+\end{itemize}
+\end{frame}
+\begin{frame}{ILP Objective}
+    \begin{itemize}
+    \item $\lambda$ is a discount factor for future weeks (predictions are less confident)
+    \item $v_{i, j}$ is the predicted points of player $j$ at week $i$
+    \item $x_{i, j}$ is 1 if we have player $j$ in our starting 11 at week $i$ else 0
+    \item $y_{i, j}$ is 1 if we choose player $j$ to be our captain during week $i$
+    \item We wish to maximize the (discounted) sum of predicted points of our starting 11 across all 38 weeks.
+    \end{itemize}
+ \small
+\begin{align*}
+   \max &\;\;\sum_{i= 1}^{38}\lambda^{i-1}\Big(\sum_{j = 1}^{n}v_{i, j}x_{i, j} + \sum_{j =1 }^nv_{i, j}y_{i, j}\Big) \\
+\end{align*}
+\end{frame}
+\begin{frame}{ILP Constraints}
+    \small
+\begin{align*}
+\text{s.t.} &\;\;\sum_{j =1}^n x_{i, j} = 11, \forall i = 1, ..., 38\\
+    &\;\;\sum_{j \in P_k}^n x_{i, j} \geq m_{k}, \forall i =1, ...,38\\
+    &\;\;z_{j, i} \leq z_j, \forall j = 1, ..., n, i = 1,..., 38\\
+    &\;\;\sum_{j=1}^n z_j = 15 \\
+    &\;\;\sum_{j = 1}^n c_jz_j \leq b \\
+\end{align*}
+\end{frame}
+\begin{frame}{ILP Constraints (cont.)}
+\small
+\begin{align*}
+    &\;\;\sum_{j=1}^{n}y_{i, j} = 1, \forall i = 1,...,38 \\
+    &\;\;y_{i, j} \leq x_{i, j}, \; \forall j = 1, ..., n, i = 1,...,38 \\
+    &\;\;\sum_{j \in P_k}z_j = M_k, \; \forall k \in K \\
+    &\;\;\sum_{j \in P_t}z_j \leq 3, \; \forall t \in T
+\end{align*}
+\end{frame}
+\begin{frame}{Training Pipeline Overview}
+\centering
+\begin{tikzpicture}[
+    node distance=1.4cm,
+    every node/.style={font=\small},
+    box/.style={
+        draw,
+        rounded corners,
+        minimum width=4.2cm,
+        minimum height=1.4cm,
+        text width=4.2cm,
+        align=center
+    }
+]
+\node[box] (p1) { \textbf{Prediction Model}\\Season 2019--2020\\Trained on 2018-2019};
+\node[box, below=0.2cm of p1] (p2) { \textbf{Prediction Model}\\Predicts 2020-2021\\Trained on 2018-2020};
+\node[box, below=0.2cm of p2] (p3) { \textbf{Prediction Model}\\Season 2021--2022\\Trained on 2018-2021};
+\node[box, below=0.2cm of p3] (p4) { \textbf{Prediction Model}\\Season 2022--2023\\Trained on 2018-2022};
+
+\node[box, right=1.0cm of p1] (ga) {
+    \textbf{Genetic Algorithm}\\
+    Produces starting squads for each year
+};
+
+\node[box, below=1.5cm of ga] (rl) {
+    \textbf{Reinforcement Learning Model}\\
+    Trained using GA starting squads and predictions on years 2019-2023
+};
+
+\draw[->, thick] (p1.east) -- (ga.west);
+\draw[->, thick] (p2.east) -- (ga.west);
+\draw[->, thick] (p3.east) -- (ga.west);
+\draw[->, thick] (p4.east) -- (ga.west);
+\draw[->, thick] (p1.east) -- (rl.west);
+\draw[->, thick] (p2.east) -- (rl.west);
+\draw[->, thick] (p3.east) -- (rl.west);
+\draw[->, thick] (p4.east) -- (rl.west);
+\draw[->, thick] (ga.south) -- (rl.north);
+
+\end{tikzpicture}
+\end{frame}
+
+\end{document}
