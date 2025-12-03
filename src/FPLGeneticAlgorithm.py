@@ -127,6 +127,7 @@ class FPLGeneticAlgorithm:
         population = [self.generate_random_team() for _ in range(self.POPULATION_SIZE)]
         best_team = None
         best_score = -np.inf
+        best_weekly_avg_actual = -np.inf
 
         for gen in range(self.NUM_GENERATIONS):
             fitness_scores = [self.fitness(t) for t in population]
@@ -151,6 +152,7 @@ class FPLGeneticAlgorithm:
 
             if combined_fitness[sorted_idx[0]] > best_score:
                 best_score = combined_fitness[sorted_idx[0]]
+
                 best_team = deepcopy(combined_population[sorted_idx[0]])
 
             current_best_df = self.df[self.df["player_id"].isin(best_team)]
@@ -194,6 +196,8 @@ class FPLGeneticAlgorithm:
 
             current_weekly_avg_pred = np.mean(weekly_top11_pred)
             current_weekly_avg_actual = np.mean(weekly_top11_actual)
+            if current_weekly_avg_actual > best_weekly_avg_actual:
+                best_weekly_avg_actual = current_weekly_avg_actual
 
             if verbose:
                 print(
@@ -202,4 +206,4 @@ class FPLGeneticAlgorithm:
                     f"Actual = {current_weekly_avg_actual:.2f}"
                 )
 
-        return best_team, best_score
+        return best_team, best_score, best_weekly_avg_actual
