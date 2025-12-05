@@ -1,3 +1,7 @@
+# this script loads optimal hyperparams for xgboost fpl point prediction model
+# then it creates models for each year from 2019 through 2024. The 2019 model is trained on 2018-2019 features and makes predictions for the 2019-2020 season
+# Then the other models do the same (i.e. the 2023 model is trained on 2018-2023 features and makes predictions for the 2023-2024 season)
+
 import pandas as pd
 import optuna
 import xgboost as xgb
@@ -13,7 +17,7 @@ print("Loaded best params:\n", best_params)
 players = pd.read_csv("./data/dataset/players.csv")
 all_predictions = []
 
-for year in range(2019, 2024):
+for year in range(2019, 2025):
     print(f"\nTraining for year {year}...")
 
     train = df[df["season"].str.split("-").str[0].astype(int) < year]

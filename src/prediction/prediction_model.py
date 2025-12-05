@@ -1,6 +1,6 @@
 # This script uses optuna + xgboost to find the
 # optimal hyperparameters with optuna hyperparam tuning
-
+# this step is not necessary, one can train a simple xgboost (however I ran this script to find decent hyperparameters first, and then create prediction models via notebooks)
 import pandas as pd
 import numpy as np
 import xgboost as xgb
