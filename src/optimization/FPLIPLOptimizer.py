@@ -1,6 +1,4 @@
-import pandas as pd
 import pulp
-import os
 
 
 ## INTEGER LINEAR PROGRAMMING OPTIMIZER CLASS
