@@ -487,7 +487,7 @@ class FPLDQNAgent:
         print(f"Model saved to {path}")
 
     def load(self, path):
-        checkpoint = torch.load(path, map_location=self.device, weights_only=True)
+        checkpoint = torch.load(path, map_location=self.device, weights_only=False)
         if self.policy_net is None:
             self.state_dim = checkpoint["state_dim"]
             self._initialize_networks()
