@@ -36,7 +36,7 @@ class FPLDQNOptimizer:
         lookahead_weeks=10,
         top_k_per_position=3,
     ):
-        self.predictions_df = predictions_df
+        self.predictions_df = predictions_df.copy()
         self.initial_budget = initial_budget
         self.remaining_budget = initial_budget
         self.squad_size = 15
@@ -335,7 +335,7 @@ class FPLDQNOptimizer:
                     self.current_week - 1
                 ]
 
-        reward = actual_points / 20.0
+        reward = pred_points / 20.0
         self.total_pred_points += pred_points
         self.total_actual_points += actual_points
         info["weekly_pred_points"] = pred_points
