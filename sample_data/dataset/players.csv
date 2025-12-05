@@ -1,0 +1,501 @@
+player_id,name,position,detailed_position,footed,height,weight,dob_day,dob_month,dob_year
+979,Kieran Trippier,"['DF', 'MF']",['RFB'],Right,178,66,19,9,1990
+539,Panagiotis Retsos,['DF'],['CB'],Right,185,76,9,8,1998
+1183,Maximilian Wöber,['DF'],['LCB'],Left,188,82,4,2,1998
+1325,Josh Feeney,['DF'],['CB'],Right,193,83,6,5,2005
+758,Andreas Christensen,"['DF', 'MF']",['CB'],Right,188,73,10,4,1996
+661,Daniel Adu-Adjei,['FW'],[],,0,0,21,6,2005
+765,Vontae Daley Campbell,['DF'],['RFB'],Right,173,64,2,4,2001
+1036,Kaden Rodney,"['DF', 'MF']",[],,0,0,7,10,2004
+804,Reece Welch,['DF'],['CB'],,197,74,19,9,2003
+638,Diego Rico,['DF'],['LFB'],Left,181,74,23,2,1993
+1745,Lucas Bergström,['GK'],[],Right,205,87,5,9,2002
+1974,Fred,"['FW', 'MF']","['AM', 'CM', 'DM']",Left,169,63,5,3,1993
+20,Zack Steffen,['GK'],[],Right,190,83,2,4,1995
+1754,Daryl Janmaat,['DF'],"['RCB', 'RFB']",Right,185,79,22,7,1989
+554,Moses Makasi,['MF'],[],Right,180,68,22,9,1995
+1277,Steve Cook,"['DF', 'MF']",['CB'],Right,185,82,19,4,1991
+1795,Joshua Brooking,['DF'],[],,0,0,0,0,0
+412,Stephan Lichtsteiner,"['DF', 'MF']",['RFB'],Right,182,74,16,1,1984
+1007,Rúben Neves,['MF'],"['AM', 'CM', 'DM']",Right,180,79,13,3,1997
+2008,Oscar Bobb,"['FW', 'MF']",[],Left,0,0,12,7,2003
+1152,Vitaliy Mykolenko,['DF'],['LFB'],Left,180,73,29,5,1999
+1868,Carl Rushworth,['GK'],[],,0,0,2,7,2001
+1222,Saïd Benrahma,"['FW', 'MF']",['LAM'],Right,172,67,10,8,1995
+650,Aboubakar Kamara,['FW'],[],Right,177,76,7,3,1995
+5,Jaïro Riedewald,"['DF', 'MF']","['LCB', 'LFB']",Left,186,78,9,9,1996
+513,Alfie Jones,"['DF', 'MF']",['RCB'],,185,73,7,10,1997
+269,Saman Ghoddos,"['FW', 'MF']",[],Right,176,74,6,9,1993
+1161,Gavin Kilkenny,['MF'],['CM'],,0,0,1,2,2000
+1772,Eiran Cashin,['DF'],['LCB'],,0,0,9,11,2001
+485,Alexis Mac Allister,['MF'],"['AM', 'CM', 'DM', 'WM']",Right,174,72,24,12,1998
+1596,Christian Nørgaard,['MF'],"['CM', 'DM']",Right,185,69,10,3,1994
+1634,Yerson Mosquera,['DF'],['CB'],Right,188,79,2,5,2001
+1563,Mathias Jørgensen,['DF'],['CB'],Right,191,78,23,4,1990
+77,Caleb Watts,['MF'],[],Right,175,68,16,1,2002
+307,Tommy Setford,['GK'],[],,185,0,13,3,2006
+987,Rodrigo Bentancur,['MF'],"['CM', 'DM', 'WM']",Right,185,73,25,6,1997
+1696,Jack Rodwell,"['DF', 'MF']",[],Right,188,79,11,3,1991
+862,Felipe Anderson,"['FW', 'MF']","['AM', 'WM']",Right,175,69,15,4,1993
+1487,Julian Jeanvier,['DF'],['CB'],Right,177,71,31,3,1992
+297,Tiago Çukur,['FW'],[],Right,0,0,30,11,2002
+1084,Deivid Washington,['FW'],[],,184,0,5,6,2005
+1146,James Trafford,['GK'],[],Right,197,83,10,10,2002
+724,Joachim Andersen,['DF'],['CB'],Right,190,74,31,5,1996
+1043,Joshua Zirkzee,['FW'],[],Right,193,83,22,5,2001
+1952,Yoane Wissa,"['FW', 'MF']",['AM'],Right,180,72,3,9,1996
+1523,Nacho Monreal,['DF'],['LFB'],Left,178,72,26,2,1986
+801,Antonio Barreca,"['DF', 'MF']",['LFB'],Left,184,69,18,3,1995
+1471,Dwight Gayle,['FW'],[],Right,177,73,17,10,1990
+1015,Arthur Melo,['MF'],"['CM', 'DM']",Right,172,68,12,8,1996
+1400,Javier Manquillo,['DF'],['RFB'],Right,175,69,5,5,1994
+2050,Owen Hampson,['MF'],[],,0,0,17,11,2004
+838,Trézéguet,"['FW', 'MF']","['LAM', 'LCM']",Right,179,64,1,10,1994
+1265,Thomas Partey,"['DF', 'MF']","['CM', 'DM']",Right,185,78,13,6,1993
+190,Wout Weghorst,['FW'],[],Right,197,83,7,8,1992
+118,Joe Worrall,['DF'],['CB'],Right,191,78,10,1,1997
+1790,Josh Duffus,['MF'],[],,0,0,31,5,2005
+1162,Owen Beck,"['DF', 'MF']",['LFB'],,177,58,9,8,2002
+818,Amad Diallo,"['FW', 'MF']",['RAM'],Left,173,66,11,7,2002
+1816,Kiko Casilla,['GK'],[],Right,190,83,2,10,1986
+512,Kenneth Zohore,['FW'],[],Right,194,88,31,1,1994
+1938,Jeremy Doku,"['FW', 'MF']","['AM', 'WM']",Right,171,59,27,5,2002
+129,Beram Kayal,['MF'],"['CM', 'DM']",Right,178,73,2,5,1988
+222,Yoshinori Mutō,"['FW', 'MF']",['WM'],Right,178,72,15,7,1992
+1076,John Lundstram,['MF'],"['CM', 'DM']",Right,181,69,18,2,1994
+127,Gedson Fernandes,['MF'],"['AM', 'DM']",Right,181,68,9,1,1999
+2021,Max Lowe,"['DF', 'MF']",['LFB'],Left,168,69,11,5,1997
+61,Billy Koumetio,['DF'],['CB'],Left,195,82,14,11,2002
+144,Chem Campbell,"['FW', 'MF']",[],Right,180,72,30,12,2002
+1219,Leigh Kavanagh,['DF'],[],,0,0,27,12,2003
+1350,Mykhailo Mudryk,"['FW', 'MF']",['LAM'],Right,175,60,5,1,2001
+377,Duje Ćaleta-Car,['DF'],['LCB'],Right,188,78,17,9,1996
+1391,Niall Huggins,['DF'],[],Right,173,69,18,12,2000
+1806,Mace Goodridge,['MF'],[],,0,0,0,0,0
+89,André Gomes,['MF'],"['CM', 'DM']",Right,188,83,30,7,1993
+264,Luke Shaw,"['DF', 'MF']","['LFB', 'LWM']",Left,185,74,12,7,1995
+2012,Henri Lansbury,['MF'],['CM'],Right,183,74,12,10,1990
+1892,Ameen Al-Dakhil,['DF'],['CB'],Right,187,69,6,3,2002
+745,Rodrigo,"['FW', 'MF']",[],Left,180,73,6,3,1991
+504,Jonathan Tomkinson,['DF'],['CB'],,190,69,11,4,2002
+1488,Neil Etheridge,['GK'],[],Right,191,86,7,2,1990
+1380,Shumaira Mheuka,['FW'],[],,0,0,20,10,2007
+606,Callum Paterson,"['DF', 'FW', 'MF']",['FB'],Right,183,76,13,10,1994
+1142,Nile John,['MF'],[],Right,176,62,6,3,2003
+785,Matt Turner,['GK'],[],Right,191,78,24,6,1994
+1505,Ola Aina,"['DF', 'MF']","['DM', 'FB']",Right,179,66,8,10,1996
+1074,Marko Arnautović,"['FW', 'MF']","['AM', 'WM']",Right,192,83,19,4,1989
+973,Mathis Amougou,['MF'],[],,177,0,18,1,2006
+1997,Jack O'Connell,['DF'],['LCB'],Left,190,81,29,3,1994
+1864,Claudio Gomes,['MF'],"['CM', 'DM']",Right,164,66,23,7,2000
+437,Erik Pieters,"['DF', 'MF']","['LCB', 'LFB']",Left,184,71,7,8,1988
+1281,Miguel Britos,['DF'],['CB'],Left,188,82,17,7,1985
+1033,Bryan Mbeumo,"['FW', 'MF']",['RAM'],Left,171,64,7,8,1999
+1360,Bart Verbruggen,['GK'],[],Right,193,82,18,8,2002
+268,Ionuț Radu,['GK'],[],Right,188,79,28,5,1997
+2034,Jaidon Anthony,"['FW', 'MF']",['LAM'],Right,183,72,1,12,1999
+309,João Mário,"['FW', 'MF']","['AM', 'CM']",Right,179,72,19,1,1993
+549,Massadio Haïdara,"['DF', 'MF']",['LFB'],Left,179,69,2,12,1992
+1190,James Collins,['DF'],['CB'],Right,188,83,23,8,1983
+1168,Godwill Kukonki,['DF'],[],,0,0,6,2,2008
+1704,Jonathan Kodjia,['FW'],[],Right,189,77,22,10,1989
+1713,Matthew Longstaff,['MF'],[],Right,171,64,21,3,2000
+1012,Fraser Forster,['GK'],[],Right,201,92,17,3,1988
+537,Sergi Canós,"['DF', 'FW', 'MF']","['AM', 'WM']",Right,175,69,2,2,1997
+440,Steven Alzate,['MF'],['CM'],Right,180,64,8,9,1998
+1337,Lucas Pérez,"['FW', 'MF']",['WM'],Left,180,78,10,9,1988
+1921,Weston McKennie,"['DF', 'MF']","['CM', 'DM', 'WM']",Right,185,78,28,8,1998
+1532,Joe Gomez,['DF'],"['RCB', 'RFB']",Right,188,77,23,5,1997
+1490,Glenn Murray,['FW'],[],Right,183,78,25,9,1983
+360,Jack Robinson,['DF'],"['LCB', 'LFB']",Left,180,68,1,9,1993
+1366,Thorsten Brits,['GK'],[],,0,0,24,6,2007
+41,Collin Quaner,['FW'],[],Right,191,81,18,6,1991
+169,Niclas Füllkrug,['FW'],[],Right,188,82,9,2,1993
+561,Moritz Leitner,['MF'],['AM'],Right,176,68,8,12,1992
+2031,Arijanet Muric,['GK'],[],Right,198,79,7,11,1998
+1705,Mikey Moore,['FW'],[],Right,0,0,11,8,2007
+1985,Daniel Bentley,['GK'],[],Right,188,77,13,7,1993
+1250,Sander Berge,['MF'],"['CM', 'DM']",Right,190,87,14,2,1998
+1019,Justin Devenny,['MF'],[],,0,0,11,10,2003
+1585,Muhamed Bešić,"['DF', 'MF']","['CM', 'DM']",Right,177,74,10,9,1992
+1741,Gonçalo Cardoso,['DF'],[],Left,189,83,21,10,2000
+150,Rhys Healey,['FW'],[],Right,175,68,6,12,1994
+1239,Gavin Bazunu,['GK'],[],Right,189,79,20,2,2002
+984,Eric Dier,"['DF', 'MF']","['CB', 'DM']",Right,188,87,15,1,1994
+791,Martin Kelly,"['DF', 'MF']","['RCB', 'RFB']",Right,191,77,27,4,1990
+995,Diego Costa,['FW'],[],Right,188,81,7,10,1988
+760,Tariqe Fosu,"['FW', 'MF']",['AM'],Right,180,66,5,11,1995
+1542,Sam Morsy,['MF'],"['CM', 'DM']",Right,175,78,10,9,1991
+317,Meritan Shabani,['MF'],['AM'],,185,78,15,3,1999
+910,Romain Perraud,['DF'],['LFB'],Left,173,68,22,9,1997
+1767,Christian Pulisic,"['FW', 'MF']",['AM'],Right,172,68,18,9,1998
+674,Diego Moreira,"['DF', 'MF']",[],Left,0,0,6,8,2004
+1936,Ederson,['GK'],[],Left,188,88,17,8,1993
+1674,Tyias Browning,['DF'],['CB'],Right,181,76,27,5,1994
+1829,Dara O'Shea,['DF'],['RCB'],Right,183,74,4,3,1999
+1580,Kai Havertz,"['FW', 'MF']","['AM', 'CM', 'WM']",Left,186,77,11,6,1999
+684,Gonzalo Higuaín,"['FW', 'MF']",['WM'],Right,184,87,10,12,1987
+532,Bashir Humphreys,['DF'],[],,0,0,15,3,2003
+1143,Daniel Iversen,['GK'],[],Right,193,87,19,7,1997
+2057,Calum Chambers,"['DF', 'MF']","['CB', 'FB']",Right,183,77,20,1,1995
+547,Sadio Mané,"['FW', 'MF']",['LAM'],Right,175,68,10,4,1992
+833,Scott Banks,['MF'],[],Left,183,72,26,9,2001
+1668,Jayden Danns,['FW'],[],,0,0,16,1,2006
+871,Mohamed Diamé,['MF'],"['AM', 'CM', 'DM']",Right,185,69,14,6,1987
+120,Sam Curtis,['DF'],[],,0,0,1,12,2005
+1382,Elyh Harrison,['GK'],[],,0,0,19,2,2006
+1436,Tawanda Maswanhise,"['FW', 'MF']",[],,0,0,20,11,2002
+1347,Guido Rodríguez,['MF'],"['CM', 'DM']",Right,185,78,12,4,1994
+626,Ibrahim Amadou,"['DF', 'MF']","['CB', 'CM', 'DM']",Right,184,74,6,4,1993
+1041,Elia Caprile,['GK'],[],Right,191,74,25,8,2001
+659,Sammie Szmodics,"['FW', 'MF']",['AM'],Right,168,67,24,9,1995
+863,Cristiano Ronaldo,"['FW', 'MF']",['WM'],Right,187,83,5,2,1985
+457,Davinson Sánchez,['DF'],['CB'],Right,188,77,12,6,1996
+400,Joël Matip,"['DF', 'MF']","['RCB', 'RDM']",Right,195,89,8,8,1991
+1401,Killian Phillips,['MF'],['CM'],,190,82,30,3,2002
+224,Ezri Konsa,"['DF', 'FW']","['RCB', 'RFB']",Right,183,77,23,10,1997
+952,Ollie Harrison,['MF'],[],,0,0,7,8,2007
+1597,Carlos Forbs,"['FW', 'MF']",[],,169,0,19,3,2004
+126,Axel Piesold,['MF'],[],,0,0,31,3,2005
+1045,Filip Krovinović,['MF'],"['AM', 'DM']",Right,175,69,29,8,1995
+753,Michael Olise,"['FW', 'MF']",['AM'],Left,178,68,12,12,2001
+262,Cameron Carter-Vickers,['DF'],['CB'],Right,183,92,31,12,1997
+567,Lucas De Bolle,['MF'],[],,179,0,0,0,0
+1924,Alisson,['GK'],[],Right,193,91,2,10,1992
+70,Daniel Muñoz,"['DF', 'MF']","['RDM', 'RFB']",Right,183,79,26,5,1996
+2044,Nicolás Domínguez,['MF'],"['CM', 'DM', 'WM']",Right,179,73,28,6,1998
+1460,Jazz Richards,"['DF', 'MF']",['RFB'],Right,185,77,12,4,1991
+2032,Anthony Driscoll-Glennon,"['DF', 'MF']",['LFB'],Left,181,72,26,11,1999
+1160,Marco Stiepermann,"['FW', 'MF']",['AM'],Left,190,83,9,2,1991
+1237,Tyler Roberts,"['FW', 'MF']",['AM'],Right,180,77,12,1,1999
+1910,Elliot Anderson,['MF'],[],Right,179,72,6,11,2002
+1918,Lovre Kalinić,['GK'],[],Right,201,96,3,4,1990
+1666,César Azpilicueta,"['DF', 'MF']","['RCB', 'RFB']",Right,178,76,28,8,1989
+1186,Kyle Walker,"['DF', 'MF']",['RFB'],Right,178,73,28,5,1990
+90,Bojan Krkić,"['FW', 'MF']","['AM', 'WM']",Right,170,64,28,8,1990
+363,André,['MF'],"['CM', 'DM']",Right,176,77,16,7,2001
+972,Sasa Kalajdzic,"['FW', 'MF']",[],Right,200,79,7,7,1997
+433,Liam Rosenior,['DF'],[],Right,178,72,9,7,1984
+1818,Anass Zaroury,"['FW', 'MF']",['LAM'],Both,0,0,7,11,2000
+1682,Moussa Diaby,"['FW', 'MF']",['AM'],Left,170,64,7,7,1999
+1047,Sergio Reguilón,"['DF', 'MF']",['LFB'],Left,176,63,16,12,1996
+780,Jarell Quansah,['DF'],['RCB'],,197,79,29,1,2003
+706,Emi Buendía,"['FW', 'MF']",['AM'],Right,170,64,25,12,1996
+1290,Harrison Ashby,['DF'],['RFB'],Right,179,72,14,11,2001
+1549,Djed Spence,"['DF', 'MF']",['RFB'],Right,183,77,9,8,2000
+542,Will Fish,['DF'],['CB'],Right,185,73,17,2,2003
+1304,Uwe Hünemeier,['DF'],['CB'],Right,188,73,9,1,1986
+1853,Josh Onomah,"['FW', 'MF']",[],Right,185,69,27,4,1997
+1053,Welington,"['DF', 'MF']",['LFB'],Left,175,69,19,2,2001
+390,João Palhinha,['MF'],"['CM', 'DM']",Right,190,77,9,7,1995
+279,Phil Jones,"['DF', 'MF']",['LCB'],Right,185,81,21,2,1992
+767,Erwin Mulder,['GK'],[],Right,193,87,3,3,1989
+1426,Matt Butcher,['MF'],"['CM', 'DM']",Right,188,72,14,5,1997
+1929,Jamaal Lascelles,['DF'],['CB'],Right,189,83,11,11,1993
+137,Hjalmar Ekdal,['DF'],['CB'],Right,187,76,21,10,1998
+723,Amario Cozier-Duberry,"['FW', 'MF']",[],,170,59,29,5,2005
+670,Stuart Dallas,"['DF', 'FW', 'MF']","['AM', 'CM', 'FB', 'WM']",Right,183,81,19,4,1991
+773,Gaëtan Bong,['DF'],['LFB'],Left,183,78,25,4,1988
+1652,Neeskens Kebano,"['FW', 'MF']",['AM'],Right,180,74,10,3,1992
+93,Eden Hazard,"['FW', 'MF']","['LAM', 'LWM']",Right,173,74,7,1,1991
+912,Kieran Tierney,"['DF', 'MF']",['LFB'],Left,178,69,5,6,1997
+1003,Sávio,"['FW', 'MF']",['AM'],Left,176,71,10,4,2004
+198,Darren Fletcher,['MF'],['DM'],Right,184,73,1,2,1984
+168,Ignacio Pussetto,"['FW', 'MF']",[],Right,180,73,21,12,1995
+882,Elias Kachunga,"['FW', 'MF']",['AM'],Right,176,63,22,4,1992
+313,Phil Jagielka,"['DF', 'MF']","['CB', 'DM']",Right,180,76,17,8,1982
+1165,Willian,"['FW', 'MF']",['AM'],Right,175,69,9,8,1988
+1691,Dango Ouattara,"['FW', 'MF']",['AM'],Left,172,71,11,2,2002
+1480,Jannik Vestergaard,['DF'],['LCB'],Right,199,97,3,8,1992
+735,Simon Mignolet,['GK'],[],Right,193,87,6,3,1988
+2007,Luke Dreher,['MF'],[],Right,177,78,27,11,1998
+2060,Ki Sung-yueng,['MF'],"['CM', 'DM']",Right,187,74,24,1,1989
+227,Josh Martin,['MF'],[],,191,111,9,9,2001
+26,Conor Bradley,"['DF', 'MF']",['RFB'],Right,181,68,9,7,2003
+1725,Keane Lewis-Potter,"['DF', 'FW', 'MF']",['LAM'],Right,181,66,22,2,2001
+1895,Imari Samuels,['DF'],['LFB'],,0,0,5,2,2003
+1728,Kieron Freeman,"['DF', 'MF']",[],Right,178,78,21,3,1992
+374,Nathan Wood-Gordon,['DF'],['CB'],Right,188,69,31,5,2002
+1180,Enso Gonzalez,['FW'],[],Left,0,0,20,1,2005
+1482,Emile Smith Rowe,"['FW', 'MF']",['AM'],Right,182,72,28,7,2000
+764,Oliver Arblaster,['MF'],[],,0,0,0,0,0
+1310,Mahmoud Dahoud,['MF'],"['CM', 'DM']",Right,176,67,1,1,1996
+2048,Leandro Bacuna,"['DF', 'MF']","['RCM', 'RDM', 'RFB', 'RWM']",Right,187,76,21,8,1991
+736,Julián Speroni,['GK'],[],Right,183,82,18,5,1979
+64,Charlie Daniels,"['DF', 'MF']",['LFB'],Left,178,73,7,9,1986
+1987,Max Aarons,['DF'],['RFB'],Right,172,66,4,1,2000
+1650,Martial Godo,['MF'],[],,0,0,14,3,2003
+253,Andre Gray,['FW'],[],Right,178,81,26,6,1991
+1870,Anthony Knockaert,"['FW', 'MF']","['RAM', 'RWM']",Left,172,68,20,11,1991
+1,Joe Knight,['MF'],[],,0,0,21,9,2005
+332,Wayne Routledge,"['FW', 'MF']",['WM'],Right,169,63,7,1,1985
+1359,Tom Edozie,['MF'],[],,0,0,18,5,2006
+669,Daniel Jebbison,['FW'],[],,190,68,13,8,2003
+1633,Cheikhou Kouyaté,"['DF', 'MF']","['CB', 'CM', 'DM']",Right,193,79,21,12,1989
+1457,Samuel Amissah,['DF'],[],,0,0,7,3,2007
+1463,Tyrone Mings,['DF'],"['LCB', 'LFB']",Left,195,77,13,3,1993
+1890,Kristoffer Nordfeldt,['GK'],[],Right,190,84,23,6,1989
+1955,Lewis Dobbin,"['FW', 'MF']",[],Right,175,63,3,1,2003
+140,Lucas Bergvall,['MF'],[],,0,0,2,2,2006
+1139,Orestis Karnezis,['GK'],[],Right,189,78,11,7,1985
+1813,Romaine Sawyers,"['FW', 'MF']","['AM', 'CM', 'DM']",Right,173,67,2,11,1991
+980,Niels Nkounkou,"['DF', 'MF']",['LFB'],Left,182,78,1,11,2000
+1201,Morato,['DF'],['LCB'],Left,190,87,30,6,2001
+479,Liam Gibbs,['MF'],[],,0,0,16,12,2002
+1363,Jamie Bowden,['MF'],[],Right,183,78,9,7,2001
+1182,Máximo Perrone,['MF'],['DM'],Left,178,63,7,1,2003
+456,Luca Koleosho,"['FW', 'MF']",[],Right,175,69,15,9,2004
+1636,Steven Sessegnon,"['DF', 'MF']",['FB'],Right,174,68,18,5,2000
+1284,Nathaniel Mendez-Laing,"['FW', 'MF']","['AM', 'WM']",Right,178,74,15,4,1992
+1257,Toti Gomes,['DF'],['LCB'],Left,188,78,16,1,1999
+1478,Carney Chukwuemeka,['MF'],[],,182,69,20,10,2003
+1140,Ken Sema,"['DF', 'FW', 'MF']","['LAM', 'LWM']",Left,177,68,30,9,1993
+924,Kiano Dyer,['MF'],[],,0,0,21,11,2006
+633,Kgagelo Chauke,['MF'],[],Right,177,67,8,1,2003
+1801,Nathan Redmond,"['FW', 'MF']","['LAM', 'LWM']",Right,173,74,6,3,1994
+1811,James Sweet,['DF'],[],Right,0,0,3,11,2003
+1720,Danny Simpson,['DF'],['RFB'],Right,178,72,4,1,1987
+244,Lloyd Kelly,['DF'],"['LCB', 'LFB']",Left,181,68,6,10,1998
+494,Jakub Stolarczyk,['GK'],[],Right,194,82,19,12,2000
+134,Alexander Sørloth,['FW'],[],Left,194,89,5,12,1995
+180,Evanilson,['FW'],[],Both,183,79,6,10,1999
+802,Toby King,['MF'],[],,0,0,0,0,0
+883,Adrian Blake,"['FW', 'MF']",[],,0,0,15,7,2005
+357,Costel Pantilimon,['GK'],[],Right,201,96,1,2,1987
+589,Caoimhín Kelleher,['GK'],[],Right,188,81,23,11,1998
+1475,Max Alleyne,['DF'],[],Both,0,0,21,7,2005
+1536,Filip Benković,['DF'],['CB'],Right,194,78,13,7,1997
+734,Vitezslav Jaros,['GK'],[],Right,184,69,23,7,2001
+1654,Robbie Brady,"['DF', 'FW', 'MF']","['FB', 'WM']",Left,178,73,14,1,1992
+260,Heurelho Gomes,['GK'],[],Right,191,87,15,2,1981
+341,Salah Oulad M'Hand,['MF'],[],,177,0,20,8,2003
+832,Kasper Schmeichel,['GK'],[],Right,189,83,5,11,1986
+1311,Abdukodir Khusanov,['DF'],[],,187,86,29,2,2004
+1903,Raheem Sterling,"['FW', 'MF']","['AM', 'WM']",Right,170,69,8,12,1994
+87,Timo Werner,"['FW', 'MF']","['AM', 'WM']",Right,180,74,6,3,1996
+1128,Issa Diop,['DF'],['CB'],Right,194,89,9,1,1997
+1468,Marcus Tavernier,"['FW', 'MF']","['AM', 'CM']",Left,176,68,22,3,1999
+962,Gareth McAuley,['DF'],['CB'],Right,191,69,5,12,1979
+830,Davide Zappacosta,"['DF', 'MF']","['RDM', 'RFB', 'RWM']",Right,182,69,11,6,1992
+1721,Ahmed Hegazi,['DF'],['CB'],Right,190,83,25,1,1991
+755,Curtis Jones,"['FW', 'MF']","['CM', 'WM']",Right,185,72,30,1,2001
+966,Lucas Moura,"['FW', 'MF']","['RAM', 'RWM']",Right,172,66,13,8,1992
+1886,Jacob Bruun Larsen,"['FW', 'MF']",[],Right,183,74,19,9,1998
+609,Ethan Horvath,['GK'],[],Right,194,83,9,6,1995
+1824,Cameron Peupion,['MF'],[],,175,69,23,9,2002
+1940,Ashley Fletcher,['FW'],[],Right,185,78,2,10,1995
+1177,Cauley Woodrow,"['FW', 'MF']",[],Right,184,72,2,12,1994
+1111,Reuell Walters,['DF'],[],,183,0,16,12,2004
+1137,Patrick Roberts,"['FW', 'MF']","['RAM', 'RWM']",Left,167,58,5,2,1997
+347,Kristian Sekularac,['MF'],[],Right,185,67,7,12,2003
+73,Oliwier Zych,['GK'],[],Right,193,72,28,6,2004
+146,Matthew Cox,['GK'],[],,182,63,2,5,2003
+1809,Anthony Gordon,"['FW', 'MF']",[],Right,173,62,24,2,2001
+1555,Ciaran Clark,"['DF', 'MF']",['LCB'],Left,188,76,26,9,1989
+1968,Phil Foden,"['FW', 'MF']",['AM'],Left,169,69,28,5,2000
+1198,Josh Dasilva,['MF'],"['CM', 'WM']",Left,175,68,23,10,1998
+481,Guido Carrillo,['FW'],[],Right,187,86,25,5,1991
+445,Jeremiah Chilokoa-Mullen,['DF'],[],,0,0,17,6,2004
+405,Paulo Gazzaniga,['GK'],[],Right,196,87,2,1,1992
+1419,Scott Malone,"['DF', 'MF']","['LDM', 'LFB', 'LWM']",Left,189,74,25,3,1991
+1028,Keshi Anderson,"['FW', 'MF']","['AM', 'WM']",Right,175,69,6,4,1995
+1517,Dean Marney,['MF'],[],Right,183,72,31,1,1984
+675,Joshua Acheampong,['DF'],[],,185,0,5,5,2006
+1902,Victor Lindelöf,['DF'],['CB'],Right,187,82,17,7,1994
+2064,Nathan Aké,"['DF', 'MF']","['LCB', 'LFB']",Left,180,74,18,2,1995
+404,Jack Simpson,['DF'],['LCB'],Left,178,68,18,12,1996
+1825,Jean Seri,['MF'],"['CM', 'DM']",Right,168,64,19,7,1991
+1270,Jake Vokins,"['DF', 'MF']",['LFB'],Left,180,69,17,3,2000
+1428,Yaya Touré,['MF'],"['CB', 'CM']",Right,191,89,13,5,1983
+523,Håvard Nordtveit,"['DF', 'MF']","['CB', 'DM']",Right,186,72,21,6,1990
+1178,Ryan Fredericks,['DF'],['RFB'],Right,181,72,10,10,1992
+1893,Carlos Alcaraz,"['FW', 'MF']",[],,176,68,30,11,2002
+2030,Zach Abbott,['DF'],[],,0,0,13,5,2006
+1885,Freddie Simmonds,['DF'],[],,189,0,9,3,2008
+1547,Álex Moreno,"['DF', 'MF']","['LFB', 'LWM']",Left,179,68,8,6,1993
+1293,Tahith Chong,"['FW', 'MF']",['AM'],Left,185,77,4,12,1999
+1156,Fabricio,['GK'],[],Right,180,67,31,12,1987
+1739,Tom Davies,['MF'],['CM'],Right,180,69,30,6,1998
+861,Jack Stacey,"['DF', 'FW', 'MF']",['RFB'],Right,180,68,6,4,1996
+1778,Sam Waller,['GK'],[],,0,0,9,9,2003
+1606,Tudor Băluță,"['DF', 'MF']",['CM'],Right,191,86,27,3,1999
+2026,Conor Townsend,"['DF', 'MF']",['LFB'],Left,168,62,4,3,1993
+1452,James Furlong,"['DF', 'MF']",[],Left,178,71,7,6,2002
+1553,Josip Drmić,['FW'],[],Right,182,69,8,8,1992
+1683,Renan Lodi,"['DF', 'MF']",['LFB'],Left,179,71,8,4,1998
+368,Pervis Estupiñán,"['DF', 'MF']",['LFB'],Left,175,78,21,1,1998
+1345,Aaron Lennon,"['FW', 'MF']","['RAM', 'RWM']",Right,165,62,16,4,1987
+397,Ben Gannon-Doak,"['FW', 'MF']",[],,0,0,11,11,2005
+1975,Jordan Smith,['GK'],[],Right,170,68,8,12,1994
+1575,Maarten Stekelenburg,['GK'],[],Right,197,83,22,9,1982
+1193,Wilson Odobert,"['FW', 'MF']",[],Right,180,74,28,11,2004
+1456,Dejan Lovren,['DF'],['CB'],Right,188,83,5,7,1989
+119,Çağlar Söyüncü,['DF'],['LCB'],Right,187,79,23,5,1996
+1392,Mathias Jensen,['MF'],"['CM', 'WM']",Right,173,68,1,1,1996
+1466,William Saliba,['DF'],['RCB'],Right,193,76,24,3,2001
+1001,Ben Hamer,['GK'],[],Right,180,78,20,11,1987
+915,Che Adams,"['FW', 'MF']",[],Right,175,76,13,7,1996
+29,Erdal Rakip,['MF'],"['CM', 'DM']",Right,179,73,13,2,1996
+408,Lewis Hall,"['DF', 'MF']",['LFB'],Left,179,72,8,9,2004
+1692,Nicolò Zaniolo,"['FW', 'MF']",['AM'],Left,190,83,2,7,1999
+1783,Shola Shoretire,['MF'],[],Right,166,66,2,2,2004
+1004,Aron Gunnarsson,"['DF', 'MF']","['CM', 'DM', 'FB', 'WM']",Right,178,69,22,4,1989
+788,Yves Bissouma,['MF'],"['CM', 'DM']",Right,181,72,30,8,1996
+1189,Anthony Martial,"['FW', 'MF']",['AM'],Right,184,76,5,12,1995
+1051,Nathan Tella,"['FW', 'MF']",['AM'],Right,173,69,5,7,1999
+989,Alireza Jahanbakhsh,"['FW', 'MF']","['RAM', 'RWM']",Right,180,77,11,8,1993
+1957,Paul Onuachu,['FW'],[],Right,202,83,28,5,1994
+1395,Ben Woodburn,"['FW', 'MF']",['AM'],Right,174,72,15,10,1999
+2083,Facundo Pellistri,"['FW', 'MF']",[],Right,174,68,20,12,2001
+1499,Joelinton,"['FW', 'MF']","['CM', 'WM']",Right,190,76,14,8,1996
+327,Jack Colback,"['DF', 'MF']",['LDM'],Left,176,72,24,10,1989
+1342,Marek Rodák,['GK'],[],Right,188,78,13,12,1996
+1677,Callan Mckenna,['GK'],[],,0,0,22,12,2006
+1280,Harry Tyrer,['GK'],[],Right,194,79,6,12,2001
+477,Ellis Simms,['FW'],[],Right,183,73,5,1,2001
+1492,Javier Hernández,['FW'],[],Right,175,71,1,6,1988
+1538,Xherdan Shaqiri,"['FW', 'MF']","['AM', 'WM']",Left,169,73,10,10,1991
+768,Tyler Dibling,['MF'],[],,0,0,12,3,2006
+2082,Denis Odoi,"['DF', 'MF']","['RCB', 'RFB']",Right,178,66,27,5,1988
+323,Adam Davies,['GK'],[],Right,191,74,17,7,1992
+1781,Jan Paul van Hecke,['DF'],['RCB'],Right,189,78,8,6,2000
+953,Ibrahima Diallo,['MF'],[],Right,179,69,8,3,1999
+814,Naouirou Ahamada,['MF'],[],Right,183,76,29,3,2002
+1276,Robert Street,"['FW', 'MF']",[],Right,186,78,26,9,2001
+1898,Lewis Koumas,"['FW', 'MF']",[],,0,0,19,9,2005
+577,Demeaco Duhaney,['DF'],['RFB'],Right,180,69,13,10,1998
+1738,Dennis Cirkin,['DF'],['LFB'],Left,181,64,6,4,2002
+527,Joel Robles,['GK'],[],Right,195,83,17,6,1990
+1937,Francisco Trincão,"['FW', 'MF']",['AM'],Left,186,77,29,12,1999
+1217,Nuno Tavares,"['DF', 'MF']",['LFB'],Left,184,78,26,1,2000
+1939,Jonathan Rowe,"['FW', 'MF']",[],,178,0,30,4,2003
+1716,Tobi Omole,['DF'],[],Left,189,79,17,12,1999
+1558,Bobby De Cordova-Reid,"['FW', 'MF']",['AM'],Right,170,66,2,2,1993
+2039,Junior Firpo,"['DF', 'MF']",['LFB'],Left,184,78,22,8,1996
+1205,Mason Mount,['MF'],"['AM', 'CM', 'WM']",Right,175,63,10,1,1999
+1949,Marc Roca,['MF'],"['CM', 'DM']",Left,184,73,26,11,1996
+1529,Harvey Vale,['MF'],[],,180,68,11,9,2003
+458,Łukasz Fabiański,['GK'],[],Right,190,83,18,4,1985
+1989,Adam Lallana,"['FW', 'MF']","['AM', 'CM', 'WM']",Right,173,67,10,5,1988
+1017,Frederik Ibsen,['DF'],['CB'],Right,195,86,8,11,1999
+732,Devan Tanton,['DF'],[],,0,0,3,1,2004
+1078,Sam Greenwood,"['FW', 'MF']",['AM'],Right,180,73,26,1,2002
+1569,Bailey Peacock-Farrell,['GK'],[],Right,174,62,29,10,1996
+116,Kevin De Bruyne,"['FW', 'MF']","['AM', 'CM', 'WM']",Right,181,69,28,6,1991
+918,Davy Pröpper,['MF'],"['AM', 'CM', 'DM']",Right,185,72,2,9,1991
+1620,Alex Telles,['DF'],['LFB'],Left,181,72,15,12,1992
+641,Enock Mwepu,['MF'],['RCM'],Right,184,74,1,1,1998
+92,Olivier Giroud,['FW'],[],Left,192,87,30,9,1986
+14,Denis Suárez,['MF'],"['AM', 'CM', 'WM']",Right,181,72,6,1,1994
+1171,Younès Kaboul,['DF'],['CB'],Right,190,87,4,1,1986
+1583,Fousseni Diabaté,"['FW', 'MF']",['AM'],Left,175,68,18,10,1995
+691,Ryan Inniss,['DF'],['CB'],Right,196,83,5,6,1995
+1231,Noni Madueke,"['FW', 'MF']",['RAM'],Left,176,66,10,3,2002
+293,Per Mertesacker,['DF'],['CB'],Right,198,89,29,9,1984
+1908,Kayky Chagas,"['FW', 'MF']",[],Left,175,68,11,6,2003
+266,Diego Carlos,['DF'],['CB'],Right,185,78,15,3,1993
+852,José Fonte,['DF'],['RCB'],Right,187,81,22,12,1983
+1861,Radu Drăgușin,['DF'],['CB'],Right,191,79,3,2,2002
+1151,Lewis O'Brien,['MF'],"['LCM', 'LDM']",Left,173,62,14,10,1998
+797,Bruno,['DF'],['RFB'],Right,181,76,1,10,1980
+2078,Robin Olsen,['GK'],[],Right,198,87,8,1,1990
+1133,Zack Nelson,['MF'],[],,0,0,24,9,2004
+2063,Patson Daka,['FW'],[],Right,180,71,9,10,1998
+1282,Billy Blacker,['FW'],[],,0,0,25,5,2006
+1286,Jason Puncheon,['MF'],"['AM', 'WM']",Left,173,69,18,6,1986
+1891,Nathaniel Chalobah,"['DF', 'MF']",['CM'],Right,185,79,12,12,1994
+1372,Patrick Dorgu,"['DF', 'MF']",[],Left,0,0,26,10,2004
+1896,Jay Robinson,['MF'],[],,0,0,15,3,2007
+1424,Fernando Marçal,"['DF', 'MF']",['LFB'],Left,178,72,19,2,1989
+1169,Charlie Austin,['FW'],[],Right,188,83,5,7,1989
+499,Andy Carroll,['FW'],[],Left,191,82,6,1,1989
+1909,Nathan Broadhead,"['FW', 'MF']",['AM'],Right,178,73,5,4,1998
+123,Rayhaan Tulloch,"['FW', 'MF']",[],Right,178,60,20,1,2001
+1308,Emre Can,"['DF', 'MF']","['CB', 'CM', 'DM']",Right,184,73,12,1,1994
+664,Adam Forshaw,['MF'],['DM'],Right,185,71,8,10,1991
+845,Lyle Taylor,['FW'],[],Right,188,74,29,3,1990
+1966,Kazaiah Sterling,['FW'],[],Right,175,68,9,11,1998
+243,Hal Robson-Kanu,"['FW', 'MF']","['AM', 'WM']",Left,183,83,21,5,1989
+1113,Jürgen Locadia,['FW'],[],Right,191,78,7,11,1993
+963,Caleb Taylor,['DF'],['CB'],Right,168,54,14,1,2003
+1158,Jili Buyabu,['MF'],[],Left,0,0,9,8,2001
+131,Ander Herrera,['MF'],"['RAM', 'RCM', 'RDM', 'RWM']",Right,181,73,14,8,1989
+1449,Jacob Wright,['MF'],[],,0,0,21,9,2005
+811,Conor Hourihane,['MF'],"['AM', 'CM', 'DM']",Left,181,62,2,2,1991
+629,Joe Wormleighton,['DF'],[],,178,66,30,12,2003
+353,Davy Klaassen,['MF'],"['AM', 'CM', 'WM']",Right,185,78,21,2,1993
+510,Abdelhamid Sabiri,['MF'],['AM'],Right,183,79,28,11,1996
+102,Kofi Balmer,['DF'],[],,180,69,19,9,2000
+258,Santiago Bueno,['DF'],['RCB'],Right,190,78,9,11,1998
+1897,Jimi Tauriainen,['FW'],[],,0,0,8,3,2004
+292,Jeff Hendrick,"['FW', 'MF']","['AM', 'CM']",Right,185,73,31,1,1992
+1919,Cameron Archer,['FW'],[],,175,72,21,7,2001
+1296,Bastien Meupiyou,['DF'],[],,191,0,19,3,2006
+1514,Charles Sagoe Jr,"['FW', 'MF']",[],,0,0,24,7,2004
+766,Liam Delap,['FW'],[],Right,186,83,8,2,2003
+1879,Tariq Lamptey,"['DF', 'MF']",['RFB'],Right,175,68,30,9,2000
+1303,Lisandro Martínez,"['DF', 'MF']",['LCB'],Left,178,77,18,1,1998
+1238,Matai Akinmboni,['DF'],[],,191,77,17,10,2006
+201,Jack Henry-Francis,['MF'],[],,0,0,23,9,2003
+320,George Abbott,['MF'],[],,0,0,17,8,2005
+844,Isaac Success,"['FW', 'MF']",[],Right,182,86,7,1,1996
+1323,DeAndre Yedlin,"['DF', 'MF']",['RFB'],Right,173,68,9,7,1993
+1121,Habeeb Ogunneye,['DF'],[],,0,0,12,1,2005
+600,Will Ferry,"['DF', 'MF']",['LWM'],Left,175,64,7,12,2000
+1507,Gabriel Osho,['DF'],['CB'],Right,0,0,14,8,1998
+519,Erling Haaland,"['FW', 'MF']",[],Left,191,87,21,7,2000
+410,Ruben Loftus-Cheek,['MF'],"['AM', 'WM']",Right,191,83,23,1,1996
+1684,George Baldock,"['DF', 'MF']","['RFB', 'RWM']",Right,175,69,9,3,1993
+1125,Sam McQueen,['MF'],['WM'],Left,180,69,6,2,1995
+877,James Daly,"['FW', 'MF']",[],Left,170,68,12,1,2000
+1134,Konstantinos Mavropanos,['DF'],['RCB'],Right,191,78,11,12,1997
+1737,Andrés García,['DF'],[],,0,0,7,2,2003
+1978,João Cancelo,"['DF', 'MF']","['RCB', 'RFB']",Right,182,66,27,5,1994
+1732,Marc Guiu,['FW'],[],,184,0,4,1,2006
+1082,Rui Patrício,['GK'],[],Left,189,86,15,2,1988
+1244,Maxime Le Marchand,"['DF', 'MF']","['LCB', 'LFB', 'LWM']",Left,181,68,11,10,1989
+576,Kristoffer Ajer,"['DF', 'MF']","['CB', 'FB']",Right,196,83,17,4,1998
+25,Sandro Ramírez,"['FW', 'MF']",[],Right,175,71,9,7,1995
+686,Bernard Ashley-Seal,['FW'],[],,0,0,0,0,0
+1656,Didier Ibrahim Ndong,"['DF', 'MF']","['CM', 'DM', 'FB']",Right,175,74,17,6,1994
+1827,Deniz Undav,"['FW', 'MF']",[],Both,178,86,19,7,1996
+1379,Valentino Livramento,"['DF', 'MF']",['FB'],Right,173,63,12,11,2002
+846,Max Thompson,['FW'],[],Right,182,73,9,2,2002
+817,Michael Verrips,['GK'],[],Right,195,84,3,12,1996
+372,Luke Freeman,"['FW', 'MF']","['AM', 'CM', 'WM']",Left,175,63,22,3,1992
+1241,Hugo Lloris,['GK'],[],Left,188,78,26,12,1986
+343,Wilfried Zaha,"['FW', 'MF']","['AM', 'WM']",Right,180,66,10,11,1992
+1005,Ben Knight,['MF'],[],,170,58,14,6,2002
+1348,Matheus Pereira,"['FW', 'MF']","['AM', 'WM']",Left,175,64,5,5,1996
+1476,Hamza Choudhury,"['DF', 'MF']","['CM', 'DM']",Right,178,77,1,10,1997
+145,Alex Iwobi,"['FW', 'MF']","['AM', 'CM', 'WM']",Right,180,74,3,5,1996
+348,Viljami Sinisalo,['GK'],[],,190,78,11,10,2001
+2009,Zech Medley,['DF'],['LCB'],Left,195,78,7,7,2000
+1271,Malcolm Ebiowei,['MF'],[],Left,0,0,4,9,2003
+16,Jayden Moore,['DF'],[],,0,0,0,0,0
+997,Theo Walcott,"['FW', 'MF']","['RAM', 'RWM']",Right,176,69,16,3,1989
+937,Luke Chambers,['DF'],[],,0,0,24,6,2004
+821,Gabriel Jesus,"['FW', 'MF']",[],Right,177,72,3,4,1997
+2,Luciano Vietto,"['FW', 'MF']",['AM'],Right,173,68,5,12,1993
+346,Kiernan Dewsbury-Hall,['MF'],"['AM', 'CM', 'DM', 'WM']",Left,173,69,6,9,1998
+165,Simon Moore,['GK'],[],Right,190,83,19,5,1990
+1302,John Egan,['DF'],['CB'],Right,185,87,20,10,1992
+1626,Abdul Fatawu Issahaku,"['FW', 'MF']",[],Left,177,73,8,3,2004
+1715,Nico O’Reilly,['DF'],[],,0,0,21,3,2005
+1218,James Maddison,"['FW', 'MF']","['AM', 'WM']",Right,175,72,23,11,1996
+369,Hassane Kamara,"['DF', 'MF']","['LDM', 'LFB', 'LWM']",Left,166,62,5,3,1994
+1845,Mohammed Kudus,"['FW', 'MF']",['AM'],Left,177,74,2,8,2000
+644,Michael Obafemi,['FW'],[],Right,169,69,6,7,2000
+729,Teddy Sharman,['GK'],[],,189,73,19,1,2003
+1642,Pablo Fornals,"['FW', 'MF']","['AM', 'WM']",Right,178,67,22,2,1996
+857,Sebastian Prödl,"['DF', 'MF']",['CB'],Right,194,89,21,6,1987
+1236,Ryan Alebiosu,"['DF', 'MF']",[],Right,181,68,17,12,2001
+467,Luca Williams Barnett,['FW'],[],,179,0,1,10,2008
+829,Nikola Tavares,"['DF', 'MF']",[],,0,0,17,1,1999
+970,Andrey Santos,['MF'],['DM'],Right,176,72,3,5,2004
+175,Ragnar Klavan,['DF'],"['LCB', 'LFB']",Left,186,78,30,10,1985
+1174,Alex Matos,['MF'],[],,0,0,3,10,2004
+1628,Martin Dúbravka,['GK'],[],Right,190,83,15,1,1989
+1740,Divock Origi,"['FW', 'MF']",['WM'],Right,186,74,18,4,1995
+538,Scott Carson,['GK'],[],Right,192,86,3,9,1985
+2035,Jack Jenkins,['MF'],[],Right,190,77,23,3,2002
