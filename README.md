@@ -33,6 +33,33 @@ src/
 |--- prediction/
 |    |--- prediction_model.py               # Uses Optuna to find the optimal hyperparameters for prediction model
 |    |--- train_walking.py                  # trains the prediction model for various windows (2018-2019, 2018-2020 etc)
+sample_data/
+# This folder contains a **SAMPLE** of the actual data used for training. I cannot include the full datasets in the repo due to the size (over 6gb). The samples here follow the same format used for the full datasets.
+|--- dataset/
+|    |--- games.csv                         # cleaned dataset of each premier league game from 2017-2018 through 2024-2025
+|    |--- leagues.csv                       # cleaned dataset of league information for (almost) all leagues in the world
+|    |--- player_games.csv                  # cleaned dataset of player per premier leauge game statistics for each game in games.csv
+|    |--- player_seasons.csv                # cleaned dataset of player per season (any league) statistics for players.csv
+|    |--- players.csv                       # cleaned dataset of player information (as long as they played in premier league at some point)
+|    |--- team_seasons.csv                  # team performance per season (includes teams from each team in teams.csv)
+|    |--- teams.csv                         # team information from each team in each league in leagues.csv
+|--- manager_data/
+|    |--- managers_avg_points               # sampled managers from FPL and their average weekly points
+|--- optim_features/
+|    |--- features.csv                      # the features used for training the optimization models. (predicted points and price per player per game)
+|--- prediction_features/
+|    |--- features.csv                      # the features used for training the prediction model. Includes statistics about player, team and opponent. Each example is player per game grain
+|--- predictions
+|    |--- predictions.csv                   # the outputted predictions by the prediction model. Each season predictions were predicted by the model trained on previous seasons (to prevent leakage)
+|--- prices
+|    |--- prices_2018.csv                   # the prices of each player for each week from the 2018-2019 season
+|    |--- prices_2019.csv                   # the prices of each player for each week from the 2019-2020 season
+|    |--- prices_2020.csv                   # the prices of each player for each week from the 2020-2021 season
+|    |--- prices_2021.csv                   # the prices of each player for each week from the 2021-2022 season
+|    |--- prices_2022.csv                   # the prices of each player for each week from the 2022-2023 season
+|    |--- prices_2023.csv                   # the prices of each player for each week from the 2023-2024 season
+|    |--- prices_2024.csv                   # the prices of each player for each week from the 2024-2025 season
+
 ```
 
 ## Data sources
