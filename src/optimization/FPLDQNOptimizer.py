@@ -575,9 +575,12 @@ class FPLDQNOptimizer:
             episode_losses = []
             predicted_points_list = []
             actual_points_list = []
+            actions_taken = []
 
             while not done:
                 action = self.select_action(state, training=True)
+                actions_taken.append(action)
+
                 next_state, reward, done, info = self.step(action)
                 episode_reward += reward
                 predicted_points_list.append(info.get("weekly_pred_points", 0))
@@ -612,14 +615,17 @@ class FPLDQNOptimizer:
             print(f"Total Reward: {episode_reward:.2f}")
             print(f"Total Loss: {total_loss:.6f}, Average Loss: {avg_loss:.6f}")
             print(
-                f"Total Predicted Points: {total_predicted_points:.2f}, Average Predicted Points: {avg_predicted_points:.2f}"
+                f"Total Predicted Points: {total_predicted_points:.2f}, "
+                f"Average Predicted Points: {avg_predicted_points:.2f}"
             )
             print(
-                f"Total Actual Points: {total_actual_points:.2f}, Average Actual Points: {avg_actual_points:.2f}"
+                f"Total Actual Points: {total_actual_points:.2f}, "
+                f"Average Actual Points: {avg_actual_points:.2f}"
             )
             print(f"Steps: {step}")
             print(f"Epsilon: {self.epsilon:.4f}")
             print(f"Final Total Prices: {total_prices:.2f}")
+            print(f"Actions Taken: {actions_taken}")  # <-- NEW
             print(f"{'='*60}\n")
 
         return all_losses
